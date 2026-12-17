@@ -30,8 +30,8 @@ function sceneFor(T,key,scene){
  const root=new T.Group();scene.add(root);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.74,metalness:0});
  function box(w,h,d,c,x=0,y=h/2,z=0,parent=root){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);parent.add(o);return o}
- function sphere(r,c,x,y,z,parent=root){let o=new T.Mesh(new T.SphereGeometry(r,20,12),mat(c));o.position.set(x,y,z);parent.add(o);return o}
- function cyl(r,h,c,x,y,z,parent=root){let o=new T.Mesh(new T.CylinderGeometry(r,r,h,20),mat(c));o.position.set(x,y,z);parent.add(o);return o}
+ function sphere(r,c,x,y,z,parent=root){let o=new T.Mesh(new T.SphereGeometry(r,12,8),mat(c));o.position.set(x,y,z);parent.add(o);return o}
+ function cyl(r,h,c,x,y,z,parent=root){let o=new T.Mesh(new T.CylinderGeometry(r,r,h,12),mat(c));o.position.set(x,y,z);parent.add(o);return o}
  function label(text,x,y,z,parent=root,size=1){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.font='600 45px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#30466b';ctx.fillText(text,256,64,500);const tx=new T.CanvasTexture(canvas);tx.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sprite.position.set(x,y,z);sprite.scale.set(3.2*size,.8*size,1);parent.add(sprite);return sprite}
  function group(x=0,z=0){let g=new T.Group();g.position.set(x,0,z);root.add(g);return g}
  function bar(x,z,w,c){return box(w,.34,.72,c,x,.17,z)}
@@ -90,6 +90,41 @@ function sceneFor(T,key,scene){
  }
  return ()=>{};
 }
+// Canvas painter uses the very same Three.js geometry and orthographic camera.
+// Useful when a browser blocks WebGL or a device has no GPU acceleration.
+function canvasRenderer(T){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('Canvas unavailable');
+ let w=1,h=1,dpr=1;
+ const v=new T.Vector3(),n=new T.Vector3(),nb=new T.Vector3(),nc=new T.Vector3(),m=new T.Matrix3(),view=new T.Matrix4(),sun=new T.Vector3(-3,9,6).normalize();
+ function project(x,y,z,matrix){v.set(x,y,z).applyMatrix4(matrix).applyMatrix4(view);return [(v.x+1)*w/2,(1-v.y)*h/2,v.z]}
+ return {domElement:canvas,setPixelRatio(n){dpr=n},setSize(x,y){w=x;h=y;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)},
+ render(scene,camera){
+ ctx.clearRect(0,0,w,h);scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+ const faces=[],labels=[];
+ scene.traverseVisible(o=>{
+  if(o.isSprite){let p=project(0,0,0,o.matrixWorld),scale=o.getWorldScale(new T.Vector3());labels.push({p,scale,image:o.material.map?.image});return}
+  if(!o.isMesh)return;
+  const g=o.geometry, pos=g.attributes.position,normal=g.attributes.normal,idx=g.index,material=o.material;
+  m.getNormalMatrix(o.matrixWorld);
+  const vertices=[];for(let i=0;i<pos.count;i++)vertices.push(project(pos.getX(i),pos.getY(i),pos.getZ(i),o.matrixWorld));
+  const total=idx?idx.count:pos.count;
+  for(let i=0;i<total;i+=3){
+   let ia=idx?idx.getX(i):i,ib=idx?idx.getX(i+1):i+1,ic=idx?idx.getX(i+2):i+2;
+   let a=vertices[ia],b=vertices[ib],c=vertices[ic];
+   if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>=0)continue;
+   n.fromBufferAttribute(normal,ia).add(nb.fromBufferAttribute(normal,ib)).add(nc.fromBufferAttribute(normal,ic)).applyMatrix3(m).normalize();
+   let shade=.65+.35*Math.max(0,n.dot(sun));
+   let color=material.color.clone().multiplyScalar(shade).getStyle(T.SRGBColorSpace);
+   faces.push({a,b,c,z:(a[2]+b[2]+c[2])/3,color,opacity:material.opacity});
+  }
+ });
+ faces.sort((a,b)=>b.z-a.z);
+ for(const f of faces){ctx.globalAlpha=f.opacity;ctx.fillStyle=f.color;ctx.strokeStyle=f.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(f.a[0],f.a[1]);ctx.lineTo(f.b[0],f.b[1]);ctx.lineTo(f.c[0],f.c[1]);ctx.closePath();ctx.fill();if(f.opacity===1)ctx.stroke()}
+ ctx.globalAlpha=1;const px=w/(camera.right-camera.left),py=h/(camera.top-camera.bottom);
+ for(const l of labels){if(l.image)ctx.drawImage(l.image,l.p[0]-l.scale.x*px/2,l.p[1]-l.scale.y*py/2,l.scale.x*px,l.scale.y*py)}
+ },dispose(){canvas.width=1;canvas.height=1},forceContextLoss(){}};
+}
 function mount(card){
  const key=card.dataset.model,d=models[key],stage=card.querySelector('.course-visual-stage'),q=s=>card.querySelector(s);
  let step=0,position=0,playing=false,raf=0,timer=0,disposed=false,renderer,scene,camera,update,observer,last=0;
@@ -100,8 +135,8 @@ function mount(card){
  function stop(){playing=false;clearInterval(timer);ui()}
  q('.cv-play').onclick=()=>{if(playing){stop();return}if(step===2){position=0;set(0)}playing=true;ui();timer=setInterval(()=>{set(step+1);if(step===2)stop()},2000)};
  q('.cv-prev').onclick=()=>{stop();set(step-1)};q('.cv-next').onclick=()=>{stop();set(step+1)};q('.cv-reset').onclick=()=>{stop();set(0)};q('.cv-range').oninput=e=>{stop();set(Number(e.target.value))};ui();
- load().then(T=>{if(disposed||!card.isConnected)return;renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0x000000,0);scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0x92a6bc,2.4));let light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-3,9,6);scene.add(light);camera=new T.OrthographicCamera(-7,7,4,-4,.1,100);camera.position.set(0,11,13);camera.lookAt(0,0,0);update=sceneFor(T,key,scene);stage.appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');stage.dataset.ready='true';
- function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;let half=Math.max(3.7,6.6*h/w);camera.left=-half*w/h;camera.right=half*w/h;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw()}observer=new ResizeObserver(resize);observer.observe(stage);position=step;resize();
+ load().then(T=>{if(disposed||!card.isConnected)return;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch{renderer=canvasRenderer(T)}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor?.(0x000000,0);scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0x92a6bc,2.4));let light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-3,9,6);scene.add(light);camera=new T.OrthographicCamera(-7,7,4,-4,.1,100);camera.position.set(0,11,13);camera.lookAt(0,0,0);update=sceneFor(T,key,scene);stage.appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');stage.dataset.ready='true';
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;let half=Math.max(3.15,6.6*h/w);camera.left=-half*w/h;camera.right=half*w/h;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw()}observer=new ResizeObserver(resize);observer.observe(stage);position=step;resize();
  }).catch(()=>{if(!disposed)q('.cv-status').textContent='当前设备暂无法显示三维模型。仍可使用下方步骤学习。'});
  return ()=>{disposed=true;clearInterval(timer);cancelAnimationFrame(raf);observer?.disconnect();scene?.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});renderer?.dispose();renderer?.forceContextLoss()};
 }
