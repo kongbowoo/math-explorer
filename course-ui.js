@@ -1,55 +1,135 @@
-/* Organised course catalogue and inline learning flow. */
+/* A single curriculum: concept → model → practice → teach-back. */
 (()=>{
- const methodGroups=[
- ['观察与发现','从分类、规律和隐含条件入手',[0,1,3,12,14]],
- ['直观建模','把抽象数量转化为具体、可比较的图形',[2,4,5,6]],
- ['逆向与转化','换一个方向理解复杂问题',[7,8,10,13,16]],
- ['推理与代数','从假设、不变量到未知量',[9,11,15,17,18]]
- ];
- const applicationGroups=[
- ['数量与比例','掌握和、差、倍、比与归一关系',[3,6,7,14,15,16,17,18,22]],
- ['行程与时间','理解速度、路程、时间以及周期',[0,1,12,13,19,20,21,29]],
- ['工作与资源','在不同条件下分析变化与不变量',[4,5,8,10,11,23,24]],
- ['计数与推理','分类、排列与最优方案',[2,9,25,26,27,28,30]],
- ['列方程','从条件提炼等量关系',[31]]
- ];
- const symbols=['⋯','＋','＝','△','↔','□','▱','↗','≠','?','×','∥','△','↔','⇄','＋','▦','x','↩'];
- const appSymbols=['↔','→','2/4','±','%','%','∶','∶','⅓','⋯','±','＋','年','7','÷','×','倍','倍','×','≈','→','◷','∶','%','%','▦','▥','⋯','△','⟳','≥','x'];
- let current='methods';
- const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const nav=document.querySelector('nav');
- const header=document.querySelector('header');
- header.innerHTML='<div class="topbar"><button type="button" class="brand" onclick="home()" aria-label="数学思维探索馆首页"><span class="brand-mark" aria-hidden="true">∑</span><span><strong>数学思维探索馆</strong><small>Math Explorer</small></span></button><button class="mobile-menu" type="button" aria-expanded="false" aria-controls="main-nav">菜单 ☰</button><nav id="main-nav" aria-label="主导航"><button data-nav="methods" onclick="home()">知识课堂</button><button data-nav="applications" onclick="applicationHome()">应用题专项</button><span class="nav-sep" aria-hidden="true"></span><button data-nav="exam" onclick="exam()">综合考核</button><button data-nav="teach" onclick="teachHome()">小小数学老师</button><button data-nav="student" onclick="studentHome()">虚拟学生</button><button data-nav="whiteboard" onclick="whiteboardHome()">讲题白板</button><button data-nav="wrong" onclick="wrong()">错题本</button><button data-nav="report" onclick="report()">学习报告</button></nav></div>';
- const menu=header.querySelector('.mobile-menu'), newNav=header.querySelector('nav');
- menu.onclick=()=>{let open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));newNav.classList.toggle('open',!open)};
- const activate=key=>{current=key;newNav.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});menu.setAttribute('aria-expanded','false');newNav.classList.remove('open')};
- for(let name of ['exam','teachHome','studentHome','whiteboardHome','wrong','report']){let old=window[name],key={teachHome:'teach',studentHome:'student',whiteboardHome:'whiteboard'}[name]||name;window[name]=function(...args){activate(key);old(...args);window.scrollTo(0,0)}}
- function progress(isApp,i){
-  const log=isApp?appLog:history, attempts=log.filter(x=>x.i===i&&typeof x.ok==='boolean');
-  return attempts.some(x=>x.ok)?'已答对':attempts.length?'待复习':'待学习';
- }
- function library(isApp){
-  const data=isApp?applications:lessons,groups=isApp?applicationGroups:methodGroups,navKey=isApp?'applications':'methods',title=isApp?'应用题专项':'知识课堂',done=data.filter((_,i)=>progress(isApp,i)==='已答对').length;
-  activate(navKey);window.scrollTo(0,0);
-  main.innerHTML='<section class="learning-hero"><div class="hero-copy"><p class="section-kicker">'+(isApp?'应用题专项':'知识课堂')+'</p><h1>'+ (isApp?'把数学用到真实问题中。':'学会解题，更要讲清楚。')+'</h1><p>'+ (isApp?'按主题练习 32 类应用题，掌握数量关系，再把方法讲出来。':'循序渐进学习 19 种思维方法，先看动画理解，再独立解题和复述。')+'</p><div class="hero-actions"><button class="primary" onclick="'+(isApp?'application':'learn')+'('+Math.max(0,data.findIndex((_,i)=>progress(isApp,i)!=='已答对'))+')">继续学习 →</button><button onclick="'+(isApp?'home':'applicationHome')+'()">'+(isApp?'回到知识课堂':'练习应用题')+'</button></div></div><aside class="progress-panel"><span>学习进度</span><div class="progress-number"><strong>'+done+'</strong><span> / '+data.length+' 课已答对</span></div><div class="progress-track" role="progressbar" aria-label="答对课程数" aria-valuemin="0" aria-valuemax="'+data.length+'" aria-valuenow="'+done+'"><span style="width:'+(100*done/data.length)+'%"></span></div><div class="path-list"><span><b>1</b> 看图理解</span><span><b>2</b> 独立解题</span><span><b>3</b> 复述方法</span></div></aside></section><div class="catalog-head"><div><h2>'+title+'目录</h2><p>按主题选择课程，也可以直接搜索。</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="course-search" placeholder="搜索课程名称或方法" aria-label="搜索课程名称或方法"></label></div><div class="filter-list" aria-label="课程主题">'+['全部课程',...groups.map(g=>g[0])].map((g,i)=>'<button type="button" data-filter="'+(i-1)+'" aria-pressed="'+(i===0)+'">'+g+'</button>').join('')+'</div><div id="course-results"></div>';
-  let filter=-1,search=main.querySelector('#course-search'),results=main.querySelector('#course-results');
-  function render(){
-   let needle=search.value.trim().toLowerCase(),count=0;
-   results.innerHTML=groups.map(([name,desc,ids],g)=>{if(filter!==-1&&filter!==g)return '';let matches=ids.filter(i=>(data[i][0]+' '+data[i][1]).toLowerCase().includes(needle));if(!matches.length)return '';count+=matches.length;return '<section class="catalog-group"><div class="group-head"><div><h3>'+name+'</h3><p>'+desc+'</p></div><span>'+matches.length+' 课</span></div><div class="course-grid">'+matches.map(i=>{let l=data[i],status=progress(isApp,i),has=Boolean(window.MathVisual?.[(isApp?'appMap':'methodMap')][i]);return '<button type="button" class="course-tile" onclick="'+(isApp?'application':'learn')+'('+i+')"><span class="tile-symbol tone-'+g+'">'+escape((isApp?appSymbols:symbols)[i]||'∑')+'</span><span class="tile-body"><strong>'+escape(l[0])+'</strong><span class="tile-description">'+escape(l[1])+'</span><span class="tile-meta"><span>'+ (has?'动画图解 · ':'')+status+'</span><span aria-hidden="true">→</span></span></span></button>'}).join('')+'</div></section>'}).join('');
-   if(!count)results.innerHTML='<div class="empty-state"><h3>没有找到相关课程</h3><p>试试其他关键词或切换到全部课程。</p></div>';
-  }
-  search.oninput=render;main.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=Number(b.dataset.filter);main.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});render();
- }
- window.home=()=>library(false);window.applicationHome=()=>library(true);
- function lessonHeader(isApp,i,l){
-  const back=isApp?'applicationHome':'home',fn=isApp?'application':'learn',len=isApp?applications.length:lessons.length;
-  return '<div class="lesson-toolbar"><button class="back-link" onclick="'+back+'()">← '+(isApp?'应用题专项':'知识课堂')+'</button><div class="lesson-pager"><button '+(i===0?'disabled':'onclick="'+fn+'('+(i-1)+')"')+'>上一课</button><span>'+(i+1)+' / '+len+'</span><button '+(i===len-1?'disabled':'onclick="'+fn+'('+(i+1)+')"')+'>下一课</button></div></div><div class="lesson-title"><h1>'+escape(l[0])+'</h1><p>'+escape(l[1])+'</p></div>';
- }
- window.learn=function(i){
-  activate('methods');stopAnim();const l=lessons[i];main.innerHTML='<div class="lesson-shell">'+lessonHeader(false,i,l)+'<section class="lesson-section"><h2>例题</h2><p class="problem-text">'+escape(l[2])+'</p>'+methodVisual(i)+'<details><summary>查看完整解题思路</summary><p>'+escape(l[4])+'</p></details></section><section class="lesson-section"><h2>练一练，讲一讲</h2><p>不看解析，试着独立回答，再用自己的话解释为什么这样做。</p><div class="lesson-actions"><button class="primary" onclick="start(['+i+'])">独立作答</button><button onclick="teach('+i+')">我来讲题 →</button></div></section></div>';window.scrollTo(0,0)
- };
- window.application=function(i){
-  activate('applications');stopAnim();const a=applications[i];main.innerHTML='<div class="lesson-shell">'+lessonHeader(true,i,a)+'<section class="lesson-section"><h2>读题与图解</h2><p class="problem-text">'+escape(a[2])+'</p>'+applicationVisual(i)+'</section><section class="lesson-section"><h2>独立解题</h2><form class="answer-form" onsubmit="applicationGrade(event,'+i+')"><label>答案 <input name="answer" type="number" step="any" required></label><button class="primary">提交答案</button></form><p id="appfeedback" role="status"></p></section><section class="lesson-section"><h2>小小数学老师</h2><p>用自己的话讲清已知条件、所求问题、方法、计算过程和检验。</p><div class="question-note"><strong>学生追问</strong><p>'+escape(a[5])+'</p></div><label for="appoutline">我的讲题提纲</label><textarea id="appoutline" aria-label="讲题提纲" rows="4" placeholder="用自己的话解释"></textarea><details><summary>讲完后查看参考解析</summary><p>'+escape(a[4])+'</p></details></section><section class="lesson-section"><h2>家长评价</h2><form class="rubric-form" onsubmit="applicationTeach(event,'+i+')">'+rubric.map((s,j)=>'<label>'+escape(s)+'<select required name="r'+j+'"><option value="">请选择</option><option value="0">0 尚未做到</option><option value="1">1 提示后做到</option><option value="2">2 独立做到</option></select></label>').join('')+'<button class="primary">保存讲题评价</button></form><p id="appteach" role="status"></p></section></div>';window.scrollTo(0,0)
- };
- window.home();
+const stages=[
+['数与运算基础','从数的结构中发现规律，建立巧算与整除意识。',[
+ ['数的转化与巧算','用等价变形简化计算，识别数位变化。','m16 m10'],
+ ['周期、余数与公倍数','用周期和整除解决重复事件与组合试验。','a13 a29 m3']]],
+['数量关系与数学建模','从单位量出发，用线段图、比和等量关系表达问题。',[
+ ['单位量、总量与比例','理解单位量不变与总量不变的区别。','a14 a15 a18 a22 m2'],
+ ['和差倍比与线段图','把数量关系画出来，再求未知量。','a3 a16 a17 a6 a7 m6'],
+ ['平均数与等量代换','用总量守恒、等价替换和差值找答案。','m4 m5 m8']]],
+['计数、逻辑与解题策略','系统枚举、寻找规律、逆向推理与假设调整。',[
+ ['分类、规律与计数','不重不漏地计数，理解间隔与边界。','m0 m1 a9 a25'],
+ ['逆推、保障与最优','反向思考，用极端情形确定最少数量。','m7 a27 a30'],
+ ['假设与调整','比较假设值和真实值，找出差量。','m9 m15 a2 a10'],
+ ['数字排列与图形推理','依据局部与整体的关系发现规律。','a26 a28']]],
+['变化中的不变量','在数量变化时，找出始终成立的关系。',[
+ ['年龄与借还','用年龄差和借还关系理解不变量。','m11 a12 m18'],
+ ['百分数与浓度','分辨比较的基准量，利用溶质守恒或变化计算。','a23 a24 a4 a5']]],
+['行程、效率与动态模型','将速度、时间、工作量及增长量放入统一模型。',[
+ ['相遇、追及与分情况','理解相对速度、时间及不同运动方向。','a0 a1 m14 m13'],
+ ['特殊行程','分析流水、列车长度和钟表相对运动。','a19 a20 a21'],
+ ['工程与增长','把单位时间变化量转化为可计算的模型。','a8 a11']]],
+['几何与代数建模','从图形条件和数量关系提炼未知量与等量式。',[
+ ['几何条件与等量方程','读懂隐藏条件，用字母表示未知量并列式。','m12 m17 a31']]]
+];
+const variants={
+m0:['一条直线上有8个不同的点，用任意两点作线段，一共有多少条不同线段？',28,'按左端点分类：7＋6＋5＋4＋3＋2＋1＝28。'],
+m1:['平面上6条直线最多能把平面分成多少部分？',22,'无平行线且任意三条不共点；从1块开始，每条新增直线依次增加1、2、3、4、5、6块，共22块。'],
+m2:['两个班合分一批糖，每人得8颗。大班人数是小班的2倍。如果这批糖只给小班，每人得多少颗？',24,'设小班1份，大班2份，总人数3份；同一批糖只分给1份人数，每人8×3＝24颗。'],
+m3:['一根257厘米的管子只截成18厘米或30厘米两种整段，最少剩多少厘米？',5,'18和30均为6的倍数，257除以6余5；252可截成14段18厘米，故最少余5厘米。'],
+m4:['四次测验成绩为45、49、50、52分，平均多少分？',49,'总分196，196÷4＝49。也可把各项向49调整，总量不变。'],
+m5:['1块木板可换2张纸，3块木板和4张纸合起来值420元。每张纸值多少元？',42,'3块木板等价于6张纸，合计10张纸，420÷10＝42元。'],
+m6:['甲有20吨煤，乙有12吨。两处每天烧掉同样多的煤，若甲剩下的是乙的3倍，两处一共烧掉多少吨？',16,'差始终是8吨，乙剩8÷(3－1)＝4吨，两处各烧8吨，共16吨。'],
+m7:['64支队伍参加单败淘汰赛，最后产生1个冠军，不计轮空，需要比赛多少场？',63,'每场淘汰一支，共需淘汰64－1＝63支。'],
+m8:['1个瓶子加2杯同样多的水重350克，加5杯水重590克。空瓶重多少克？',190,'3杯水重240克，每杯80克；350－160＝190克。'],
+m9:['15道题全部作答，答对得5分，答错扣3分，共得51分。答对几题？',12,'假设全对得75分，差24分，每错1题少8分，因此错3题、对12题。'],
+m10:['一个小于1的两位小数，去掉小数点后数值增加72.27，原数是多少？',.73,'去掉小数点相当于乘100，增加99倍；72.27÷99＝0.73。'],
+m11:['两人今年分别9岁和15岁，几年后年龄和为44岁？',10,'年龄和每年增2岁；(44－24)÷2＝10年。'],
+m12:['一个等腰三角形周长30厘米，其中一边长5厘米，腰长多少厘米？',12.5,'5若为腰，则另一边20，5＋5小于20，不成三角形。因此5为底，腰长(30－5)÷2＝12.5。'],
+m13:['相距1200米的两人以每分钟40米和60米相向走。一只狗同时从一人处出发，以每分钟90米在两人之间来回跑，直到相遇。狗跑了多少米？',1080,'两人12分钟相遇；狗同样跑12分钟，90×12＝1080米。'],
+m14:['两车从相距360千米的两地同时相向出发，速度为40和50千米/小时。出发后第一次相距90千米在3小时，第二次在几小时？',5,'相遇需4小时；相遇后再分开90千米需1小时，因此第二次在5小时。'],
+m15:['鸡兔共12只，有34条腿，兔有几只？',5,'假设全是鸡24条腿，每将一只鸡换成兔增加2条，(34－24)÷2＝5。'],
+m16:['计算49²＋99。',2500,'99＝2×49＋1，因此49²＋99＝(49＋1)²＝2500。'],
+m17:['甲给出2元、乙得到2元、丙的钱增加一倍、丁的钱减半后，四人钱一样多。原来共有54元，变化后每人多少元？',12,'设变化后每人为x，原来分别为x＋2、x－2、x÷2、2x；合计4.5x＝54，x＝12。'],
+m18:['8瓶饮料，3个空瓶换1瓶饮料。允许先借空瓶，喝完后归还，最多喝多少瓶？',12,'喝8瓶后有8空瓶，换2瓶得4空瓶，再换1瓶剩2空瓶；借1瓶换1瓶后归还，合计12瓶。'],
+a0:['两地相距240千米，两车同时相向出发，速度分别50、70千米/小时。几小时相遇？',2,'240÷(50＋70)＝2小时。'],
+a1:['两车同向行驶，前车领先36千米，速度36千米/小时，后车48千米/小时。几小时追上？',3,'每小时缩短12千米，36÷12＝3小时。'],
+a2:['鸡和兔共20只，有56条腿。兔有几只？',8,'假设都是鸡有40条腿，每换一只兔多2条，(56－40)÷2＝8只。'],
+a3:['两数和96，差18，较大的数是多少？',57,'(96＋18)÷2＝57。'],
+a4:['40千克浓度30%的盐水，加多少千克清水变成浓度20%的盐水？',20,'盐质量12千克不变，总量变为12÷20%＝60千克，需水20千克。'],
+a5:['30千克浓度20%的糖水，加入多少千克纯糖可使浓度为40%？',10,'原水24千克不变，新糖水含水60%，新总量24÷60%＝40千克，糖增加10千克。'],
+a6:['两数和72，比例为4∶5，较小数是多少？',32,'总份数9，每份8，较小数4×8＝32。'],
+a7:['两数之比为7∶3，差24，较大数为多少？',42,'差4份等于24，每份6，较大数42。'],
+a8:['甲单独8天完成工作，乙单独12天完成，两人合作几天完成？',4.8,'每天完成1/8＋1/12＝5/24，1÷(5/24)＝4.8天。'],
+a9:['一条80米的直路上每隔5米植树，两端都种，共种多少棵？',17,'间隔80÷5＝16个，两端都种则树为16＋1＝17棵。'],
+a10:['每人分4本书还剩6本，每人分6本缺10本。有多少人？',8,'两种方案相差16本，每人相差2本，16÷2＝8人。'],
+a11:['一片草地每天匀速长草，12头牛能吃4天，10头牛能吃6天。9头牛能吃几天？',8,'以一头牛一天食量为单位。日增长(60－48)÷2＝6，原有48－24＝24，9头牛每天净消耗3，24÷3＝8天。'],
+a12:['爸爸42岁，孩子12岁，几年后爸爸年龄是孩子的3倍？',3,'年龄差30岁不变。届时孩子为30÷2＝15岁，需3年。'],
+a13:['今天星期二，25天后是星期几？输入星期数（星期一=1，星期日=7）。',6,'25÷7余4，星期二再往后4天为星期六。'],
+a14:['6本相同的书54元，9本需要多少元？',81,'每本9元，9×9＝81元。'],
+a15:['15人8天完成一项工作，每人效率相同；12人需要几天？',10,'总工作量为120人天，120÷12＝10天。'],
+a16:['鸡鸭共90只，鸭是鸡的4倍。鸡有几只？',18,'总数5份，90÷5＝18。'],
+a17:['长绳是短绳的5倍，两绳相差44米，短绳长多少米？',11,'相差4份，44÷4＝11。'],
+a18:['匀速行驶4小时走60千米，14小时走多少千米？',210,'每小时15千米，15×14＝210千米。'],
+a19:['船顺水速度30千米/小时，逆水18千米/小时，静水船速多少？',24,'(30＋18)÷2＝24千米/小时。'],
+a20:['长180米的列车以15米/秒速度完全通过长420米的大桥，需要多少秒？',40,'从车头上桥到车尾离桥，路程180＋420＝600米，600÷15＝40秒。'],
+a21:['4点整以后，时针与分针第一次重合，距4点多少分钟？（保留两位小数）',21.82,'初始夹角120°，每分钟分针比时针多走5.5°，120÷5.5≈21.82分钟。'],
+a22:['男生与女生人数比为3∶7，男生18人，女生多少人？',42,'一份6人，女生7×6＝42人。'],
+a23:['商品成本120元，售价156元，按成本计算利润率为百分之多少？（输入百分号前数字）',30,'利润36元，36÷120×100%＝30%。'],
+a24:['本金3000元，年利率3%，按单利计算，两年利息多少元？',180,'3000×3%×2＝180元。'],
+a25:['9行9列的正方形方阵，最外圈有多少个点？',32,'每边9个，四个角各重复一次，4×9－4＝32。'],
+a26:['把2至10这9个整数填入三阶幻方，使每行、每列、两条对角线和相等。每行的和是多少？',18,'9个数总和54，三行和相等，54÷3＝18。'],
+a27:['袋中有足够多的小球，共8种颜色。闭眼至少取多少个球，才能保证有两个同色？',9,'最不利情况先取8个颜色各异的小球，第9个必与之一同色。'],
+a28:['将1、2、3、4填在一个正方形的四个顶点上，各边的数等于两端顶点数之和。四条边上的数之和是多少？',20,'每个顶点恰好被计算两次，2×(1＋2＋3＋4)＝20。'],
+a29:['两个指示灯分别每9秒和12秒闪一次，此刻同时亮。最少多少秒后再次同时亮？',36,'求9与12的最小公倍数36。'],
+a30:['275人乘车，每辆车最多坐45人，至少需要几辆车？',7,'6辆只能坐270人，剩5人还需1辆，因此至少7辆。'],
+a31:['梯形面积84平方厘米，上底5厘米，下底9厘米，高是多少厘米？',12,'设高x，(5＋9)×x÷2＝84，x＝12。']
+};
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const topics=[],units=[];
+stages.forEach(([title,desc,groups],s)=>groups.forEach(([name,goal,ids])=>{const u={name,goal,s,ids:ids.split(' '),index:units.length};units.push(u);u.ids.forEach(id=>{const app=id[0]==='a',i=Number(id.slice(1)),l=(app?applications:lessons)[i];topics.push({id,app,i,l,u,n:topics.length,variant:variants[id]})})}));
+const byId=Object.fromEntries(topics.map(t=>[t.id,t]));
+const KEY='math-curriculum-v1';let records={};try{records=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+const get=t=>records[t.id]||{};
+function update(t,patch){records[t.id]={...get(t),...patch};try{localStorage.setItem(KEY,JSON.stringify(records))}catch{}}
+const oldAttempts=t=>(t.app?appLog:history).filter(x=>x.i===t.i&&typeof x.ok==='boolean');
+const oldTeach=t=>(t.app?appLog:teaching).filter(x=>x.i===t.i&&Array.isArray(x.scores));
+const state=t=>{const r=get(t);return r.ok===true&&r.score>=8?'已达标':r.ok===true?'待讲解':r.ok===false?'待巩固':r.seen?'学习中':'待学习'};
+const count=ts=>ts.filter(t=>state(t)==='已达标').length;
+const visual=t=>Boolean(window.MathVisual?.[t.app?'appMap':'methodMap']?.[t.i]);
+const badge=t=>'<span class="curr-status '+(state(t)==='已达标'?'done':state(t)==='待巩固'?'retry':'')+'">'+state(t)+'</span>';
+const progress=(n,total)=>'<div class="progress-track" role="progressbar" aria-label="达标课数" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'"><span style="width:'+100*n/total+'%"></span></div>';
+const header=document.querySelector('header');
+header.innerHTML='<div class="topbar"><button type="button" class="brand" onclick="home()" aria-label="数学思维探索馆首页"><span class="brand-mark" aria-hidden="true">∑</span><span><strong>数学思维探索馆</strong><small>Math Explorer</small></span></button><button class="mobile-menu" type="button" aria-expanded="false" aria-controls="main-nav">菜单 ☰</button><nav id="main-nav" aria-label="主导航"><button data-nav="curriculum" onclick="home()">奥数学习体系</button><button data-nav="exam" onclick="exam()">综合考核</button><button data-nav="teach" onclick="teachHome()">小小数学老师</button><button data-nav="whiteboard" onclick="whiteboardHome()">讲题白板</button><button data-nav="wrong" onclick="wrong()">错题本</button><button data-nav="report" onclick="report()">学习报告</button></nav></div>';
+const menu=header.querySelector('.mobile-menu'),nav=header.querySelector('nav');
+menu.onclick=()=>{let open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)};
+function activate(key){stopAnim();stopTeaching();nav.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});menu.setAttribute('aria-expanded','false');nav.classList.remove('open');window.scrollTo(0,0)}
+function tile(t){return '<button class="curr-topic" type="button" onclick="currLesson(\''+t.id+'\')"><span class="curr-topic-main"><strong>'+escape(t.l[0])+'</strong><small>'+escape(t.l[1])+'</small></span><span class="curr-topic-end">'+(visual(t)?'<span class="curr-visual-mark">图解</span>':'')+badge(t)+'<span aria-hidden="true">→</span></span></button>'}
+function stageTopics(s){return topics.filter(t=>t.u.s===s)}
+function catalog(){
+ activate('curriculum');const next=topics.find(t=>state(t)!=='已达标')||topics[0],done=count(topics);
+ main.innerHTML='<section class="learning-hero curriculum-hero"><div class="hero-copy"><p class="section-kicker">奥数学习体系</p><h1>从理解原理，到独立解题。</h1><p>以数学能力为主线，把思维方法与实际问题学在一起。按照学习路线，由易到难完成每一单元。</p><div class="hero-actions"><button class="primary" onclick="currLesson(\''+next.id+'\')">'+(done===topics.length?'重新复习':'继续学习')+' →</button><span class="curr-next">'+escape(next.u.name)+' · '+escape(next.l[0])+'</span></div></div><aside class="progress-panel"><span>课程达标进度</span><div class="progress-number"><strong>'+done+'</strong><span> / '+topics.length+' 课</span></div>'+progress(done,topics.length)+'<p class="curr-criterion">独立变式答对，并且讲题评价达到 8/10。</p><div class="curr-mini"><span><b>'+stages.length+'</b> 阶段</span><span><b>'+units.length+'</b> 单元</span><span><b>'+topics.length+'</b> 课</span></div></aside></section><section class="curr-flow" aria-label="每课学习步骤"><div><b>01</b><span>理解原理</span></div><span aria-hidden="true">→</span><div><b>02</b><span>例题图解</span></div><span aria-hidden="true">→</span><div><b>03</b><span>独立练习</span></div><span aria-hidden="true">→</span><div><b>04</b><span>讲给别人</span></div></section><div class="catalog-head"><div><h2>学习路线</h2><p>建议依序学习，也可按自己的基础选择单元。</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="curr-search" placeholder="搜索知识点或单元" aria-label="搜索知识点或单元"></label></div><div class="curr-map">'+stages.map(([title],s)=>'<a href="#curr-stage-'+s+'"><span class="curr-stage-num">'+String(s+1).padStart(2,'0')+'</span><strong>'+title+'</strong><small>'+count(stageTopics(s))+'/'+stageTopics(s).length+' 达标</small></a>').join('')+'</div><div id="curr-results"></div>';
+ const search=main.querySelector('#curr-search'),results=main.querySelector('#curr-results');
+ const render=()=>{const q=search.value.trim().toLowerCase();let found=0;results.innerHTML=stages.map(([title,desc],s)=>{const ts=stageTopics(s),us=units.filter(u=>u.s===s).map(u=>{const match=u.ids.map(id=>byId[id]).filter(t=>!q||(title+' '+u.name+' '+t.l[0]+' '+t.l[1]).toLowerCase().includes(q));if(!match.length)return '';found+=match.length;const n=count(u.ids.map(id=>byId[id]));return '<section class="curr-unit"><div class="curr-unit-head"><div><h3>'+escape(u.name)+'</h3><p>'+escape(u.goal)+'</p></div><span>'+n+'/'+u.ids.length+' 达标</span></div><div class="curr-topics">'+match.map(tile).join('')+'</div></section>'}).join('');return us?'<section class="curr-stage" id="curr-stage-'+s+'"><div class="curr-stage-head"><span class="curr-stage-num">'+String(s+1).padStart(2,'0')+'</span><div><h2>'+escape(title)+'</h2><p>'+escape(desc)+'</p></div><div class="curr-stage-progress"><small>'+count(ts)+' / '+ts.length+' 课达标</small>'+progress(count(ts),ts.length)+'</div></div><div class="curr-units">'+us+'</div></section>':''}).join('');if(!found)results.innerHTML='<div class="empty-state">没有找到相关课程，请换个关键词。</div>'};
+ search.oninput=render;render();
+}
+window.home=catalog;window.applicationHome=catalog;
+function lesson(id,focus){
+ const t=byId[id];if(!t)return catalog();activate(focus==='teach'?'teach':'curriculum');update(t,{seen:true});const r=get(t),l=t.l,v=t.variant,prev=topics[t.n-1],next=topics[t.n+1];
+ main.innerHTML='<div class="lesson-shell curriculum-lesson"><div class="lesson-toolbar"><button class="back-link" onclick="home()">← 学习路线</button><div class="lesson-pager"><button '+(prev?'onclick="currLesson(\''+prev.id+'\')"':'disabled')+'>上一课</button><span>'+(t.n+1)+' / '+topics.length+'</span><button '+(next?'onclick="currLesson(\''+next.id+'\')"':'disabled')+'>下一课</button></div></div><div class="lesson-title"><p class="section-kicker">阶段 '+(t.u.s+1)+' · '+escape(t.u.name)+'</p><h1>'+escape(l[0])+'</h1><p>'+escape(l[1])+'</p><div id="curr-status">'+badge(t)+'</div></div><div class="curr-lesson-nav"><a href="#principle">原理</a><a href="#example">例题</a><a href="#practice">变式</a><a href="#explain">讲题</a></div><section class="lesson-section" id="principle"><h2>理解原理</h2><p class="curr-goal">'+escape(l[1])+'</p><p>本单元目标：'+escape(t.u.goal)+'</p></section><section class="lesson-section" id="example"><h2>例题与图解</h2><p class="problem-text">'+escape(t.id==='m2'?'两班合分一批苹果，每人6个。大班人数占总人数的60%，如果只给大班每人10个，只给小班每人几个？':l[2])+'</p>'+(t.app?applicationVisual(t.i):methodVisual(t.i))+'<details '+(!visual(t)?'open':'')+'><summary>完整解题思路</summary><p>'+escape(l[4])+'</p></details></section><section class="lesson-section" id="practice"><h2>独立变式练习</h2><p>把刚学到的方法用于一道新题，不看解析，先独立计算。</p><p class="problem-text">'+escape(v[0])+'</p><form class="answer-form" id="curr-answer"><label>答案 <input name="answer" type="number" step="any" required placeholder="输入数值"></label><button class="primary">提交答案</button></form><p id="curr-feedback" role="status">'+(typeof r.ok==='boolean'?(r.ok?'上次答对，可以开始讲题。':'上次未答对，试着重新计算。'):'')+'</p><details id="curr-solution"><summary>作答后查看参考解析</summary><div id="curr-solution-text">'+(typeof r.ok==='boolean'?escape(v[2]):'请先独立作答。')+'</div></details></section><section class="lesson-section" id="explain"><h2>小小数学老师</h2><p>请孩子用自己的话讲解刚才的变式：已知什么、求什么、为什么选择这个方法、每步如何算、怎样检查。</p><div class="question-note"><strong>虚拟学生的追问</strong><p>'+escape(t.app?l[5]:prompts[t.i])+'</p></div><label for="curr-outline">讲题提纲（选填）</label><textarea id="curr-outline" rows="3" placeholder="整理自己的思路">'+escape(r.outline||'')+'</textarea><div class="curr-record"><button type="button" onclick="recordTeach()">开始录音</button><button type="button" onclick="stopTeaching()">停止录音</button><span id="recstatus" role="status"></span><audio id="playback" controls hidden></audio></div>'+(t.app?'':'<div class="lesson-actions"><button onclick="student('+t.i+')">更多讲辩创练习 →</button></div>')+'<h3>家长评价</h3><p>根据孩子实际讲解表现评分，每项0–2分。</p><form class="rubric-form" id="curr-rubric">'+rubric.map((s,j)=>'<label>'+escape(s)+'<select required name="r'+j+'"><option value="">请选择</option>'+['尚未做到','提示后做到','独立做到'].map((desc,n)=>'<option value="'+n+'" '+(r.scores?.[j]===n?'selected':'')+'>'+n+' '+desc+'</option>').join('')+'</select></label>').join('')+'<button class="primary">保存讲题评价</button></form><p id="curr-teach-result" role="status">'+(Number.isFinite(r.score)?'最近讲题：'+r.score+'/10 分':'')+'</p></section><section class="lesson-section curr-connect"><h2>继续本单元</h2><p>'+escape(t.u.goal)+'</p><div class="curr-topics">'+t.u.ids.filter(x=>x!==id).map(x=>tile(byId[x])).join('')+'</div><div class="lesson-actions"><button onclick="home()">返回课程地图</button>'+(next?'<button class="primary" onclick="currLesson(\''+next.id+'\')">学习下一课 →</button>':'<button class="primary" onclick="report()">查看学习报告</button>')+'</div></section></div>';
+ const refresh=()=>{main.querySelector('#curr-status').innerHTML=badge(t)};
+ main.querySelector('#curr-answer').onsubmit=e=>{e.preventDefault();const val=Number(new FormData(e.target).get('answer')),ok=Math.abs(val-v[1])<1e-7;update(t,{ok,attempts:(get(t).attempts||0)+1,correct:(get(t).correct||0)+(ok?1:0)});main.querySelector('#curr-feedback').textContent=ok?'✓ 正确！现在试着把方法讲出来。':'再想一想：检查数量关系和计算过程。';main.querySelector('#curr-feedback').className=ok?'curr-good':'curr-bad';main.querySelector('#curr-solution-text').textContent=v[2];refresh()};
+ main.querySelector('#curr-outline').onchange=e=>update(t,{outline:e.target.value});
+ main.querySelector('#curr-rubric').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target),scores=rubric.map((_,j)=>Number(data.get('r'+j))),score=scores.reduce((a,b)=>a+b,0);update(t,{scores,score,outline:main.querySelector('#curr-outline').value});main.querySelector('#curr-teach-result').textContent='已保存：'+score+'/10 分。'+(state(t)==='已达标'?'本课达标！':'独立变式正确且评价至少8分即可达标。');refresh()};
+ if(focus==='teach')main.querySelector('#explain').scrollIntoView();
+}
+window.currLesson=lesson;window.learn=i=>lesson('m'+i);window.application=i=>lesson('a'+i);window.teach=i=>lesson('m'+i,'teach');
+function page(title,description,body,key){activate(key);main.innerHTML='<div class="lesson-shell"><div class="lesson-title"><h1>'+title+'</h1><p>'+description+'</p></div>'+body+'</div>'}
+window.teachHome=()=>page('小小数学老师','每一课都可以讲给家长或虚拟学生听。选一课，先独立解题，再进行讲题评价。',stages.map(([name],s)=>'<section class="lesson-section"><h2>'+name+'</h2><div class="curr-topics">'+stageTopics(s).map(t=>'<button class="curr-topic" onclick="currLesson(\''+t.id+'\',\'teach\')"><strong>'+escape(t.l[0])+'</strong><span>'+badge(t)+' →</span></button>').join('')+'</div></section>').join(''),'teach');
+window.studentHome=window.teachHome;
+const legacyBoard=window.whiteboardHome;window.whiteboardHome=()=>{activate('whiteboard');legacyBoard();document.getElementById('boardLesson').innerHTML=stages.map(([name],s)=>'<optgroup label="'+escape(name)+'">'+stageTopics(s).map(t=>'<option value="'+t.id+'">'+escape(t.l[0])+'</option>').join('')+'</optgroup>').join('');renderBoardGallery()};
+window.boardSave=()=>{const id=document.getElementById('boardLesson').value,note={id,image:boardCanvas.toDataURL('image/png'),explain:document.getElementById('boardExplain').value,time:Date.now()};boardNotes.push(note);try{localStorage.setItem('math-board',JSON.stringify(boardNotes));document.getElementById('boardStatus').textContent='讲题作品已保存在当前浏览器。';renderBoardGallery()}catch{boardNotes.pop();document.getElementById('boardStatus').textContent='保存失败，可能是浏览器本地存储空间不足。'}};
+window.renderBoardGallery=()=>{const g=document.getElementById('boardGallery');if(!g)return;g.innerHTML=boardNotes.length?boardNotes.slice().reverse().map(n=>'<article><small>'+escape(byId[n.id||'m'+n.i]?.l[0]||'数学讲题')+' · '+escape(new Date(n.time).toLocaleString())+'</small><img alt="保存的数学讲题白板" src="'+escape(n.image)+'" style="width:100%;max-height:220px;object-fit:contain;background:#fff"><p>'+escape(n.explain)+'</p></article>').join(''):'<p>还没有保存作品。</p>'};
+window.wrong=()=>{const bad=topics.filter(t=>get(t).ok===false||(get(t).ok===undefined&&oldAttempts(t).at(-1)?.ok===false));page('错题本','汇总所有课程最近未答对的题目，回到对应知识点复习。','<section class="lesson-section">'+(bad.length?'<div class="curr-topics">'+bad.map(tile).join('')+'</div>':'<p>暂无待复习错题。</p>')+'</section>','wrong')};
+window.report=()=>{const n=count(topics),attempts=topics.reduce((a,t)=>a+(get(t).attempts||0),0),correct=topics.reduce((a,t)=>a+(get(t).correct||0),0);page('学习报告','围绕奥数能力评价，而不是只统计做题数量。','<section class="lesson-section"><div class="curr-mini report-stats"><span><b>'+n+'/'+topics.length+'</b> 达标课程</span><span><b>'+(attempts?Math.round(100*correct/attempts)+'%':'—')+'</b> 新练习正确率</span><span><b>'+topics.filter(t=>get(t).score>=8).length+'</b> 讲题达标</span></div>'+progress(n,topics.length)+'<p>旧有练习和讲题记录仍保留：'+topics.reduce((a,t)=>a+oldAttempts(t).length,0)+' 次作答、'+topics.reduce((a,t)=>a+oldTeach(t).length,0)+' 次评价。新达标标准按独立变式和讲题重新计算。</p></section>'+stages.map(([name],s)=>'<section class="lesson-section"><h2>'+name+'</h2>'+progress(count(stageTopics(s)),stageTopics(s).length)+'<div class="curr-topics">'+stageTopics(s).map(tile).join('')+'</div></section>').join(''),'report')};
+let quiz=[],pos=0,points=0;
+window.exam=()=>{page('综合考核','从全部课程抽取独立变式，或按学习阶段考核。不计入课程讲题评价。','<section class="lesson-section"><button class="primary" onclick="currQuiz(-1)">全体系随机 10 题</button><div class="curr-topics">'+stages.map(([name],s)=>'<button class="curr-topic" onclick="currQuiz('+s+')"><strong>'+name+'</strong><span>'+stageTopics(s).length+' 题 →</span></button>').join('')+'</div></section>','exam')};
+window.currQuiz=s=>{quiz=(s===-1?[...topics]:stageTopics(s)).map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(s===-1)quiz=quiz.slice(0,10);pos=0;points=0;quizPage()};
+function quizPage(){if(pos>=quiz.length){page('考核完成','这次答对 '+points+' / '+quiz.length+' 题。','<section class="lesson-section"><button class="primary" onclick="report()">查看学习报告</button> <button onclick="wrong()">复习错题</button></section>','exam');return}
+ const t=quiz[pos],v=t.variant;page('综合考核','第 '+(pos+1)+' / '+quiz.length+' 题 · '+t.u.name,'<section class="lesson-section"><h2>'+escape(v[0])+'</h2><form class="answer-form" id="quiz-form"><label>答案 <input type="number" name="answer" step="any" required></label><button class="primary">提交</button></form><p id="quiz-feedback" role="status"></p><button id="quiz-next" hidden>下一题</button></section>','exam');
+ const form=main.querySelector('#quiz-form');form.onsubmit=e=>{e.preventDefault();const ok=Math.abs(Number(new FormData(form).get('answer'))-v[1])<1e-7;points+=Number(ok);update(t,{seen:true,ok,attempts:(get(t).attempts||0)+1,correct:(get(t).correct||0)+Number(ok)});main.querySelector('#quiz-feedback').textContent=(ok?'✓ 正确。':'答案不正确。')+' '+v[2];form.querySelectorAll('input,button').forEach(x=>x.disabled=true);main.querySelector('#quiz-next').hidden=false};main.querySelector('#quiz-next').onclick=()=>{pos++;quizPage()}
+}
+window.OlympiadCurriculum={stages,units,topics,variants,state};
+catalog();
 })();
