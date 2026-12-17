@@ -15,3 +15,20 @@
 .cv-controls button{margin:0;min-height:38px;font-size:13px;padding:7px 12px}.cv-controls input{padding:0;min-width:78px;flex:1;accent-color:#315fce}
 .cv-counter{font-size:12px;color:#60718a;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.course-visual-header,.cv-explain{padding:14px}.cv-explain{grid-template-columns:1fr}.cv-controls{padding:12px 14px}.cv-legend{padding-left:14px}.course-visual-stage{height:240px}.cv-formula{justify-self:start}}
+
+/* Quiet graph-paper canvas with sharp, resolution-independent labels. */
+.course-visual-stage,.lesson-shell .course-visual-stage {
+  background-color:#f8fafc;
+  background-image: radial-gradient(#dce5ed 0.65px,transparent 0.65px);
+  background-size:18px 18px;
+}
+.cv-label-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.cv-model-label{position:absolute;transform:translate(-50%,-50%);display:block;white-space:nowrap;line-height:1.25;font-weight:650;font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:#1f3448;background:rgba(255,255,255,.92);padding:2px 5px;border-radius:4px;box-shadow:0 1px 3px rgba(31,52,72,.10)}
+.cv-model-label[hidden]{display:none}
+.cv-speed-label{display:inline-flex;align-items:center;gap:5px;color:#526577;font-size:12px;white-space:nowrap}
+.cv-speed{font:inherit;font-weight:600;color:#233e47;background:white;border:1px solid #dce5e2;padding:6px 7px;border-radius:8px;min-height:36px;max-width:90px}
+.cv-controls .cv-speed:focus-visible{outline:2px solid #225e55;outline-offset:2px}
+.cv-legend{font-size:14px;gap:16px}
+.cv-explain strong{font-size:17px}.cv-explain p{font-size:15px;line-height:1.65}
+.cv-formula{font-size:16px;letter-spacing:.015em}
+@media(max-width:650px){.cv-speed-label{margin-left:auto}.cv-legend{font-size:12px;gap:10px}.cv-model-label{padding:1px 3px}.cv-explain strong{font-size:16px}.cv-formula{font-size:15px}}
