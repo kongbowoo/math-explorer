@@ -45,3 +45,31 @@ assert.ok(js.includes('new T.WebGLRenderer'));
 assert.ok(css.includes('.course-visual-stage'));
 assert.ok(/src="course-visual\.js(?:\?[^"]+)?"/.test(html));
 console.log('28 embedded visual models and course mappings validated.');
+
+
+// Verify integrated curriculum coverage and progress logic in an isolated DOM stub.
+const dataset = name => JSON.parse(html.match(new RegExp('const '+name+'=(\\[\\[.*?\\]\\]);'))[1]);
+const methods=dataset('lessons'), apps=dataset('applications');
+const elem=()=>({innerHTML:'',value:'',querySelector:()=>elem(),querySelectorAll:()=>[],setAttribute(){},classList:{remove(){},toggle(){}}});
+const header=elem(),main=elem();
+const c={window:{MathVisual:visual,scrollTo(){}},document:{querySelector:()=>header},main,lessons:methods,applications:apps,stopAnim(){},stopTeaching(){},history:[],appLog:[],teaching:[],localStorage:{getItem(){return '{}'},setItem(){}},methodVisual:()=>'',applicationVisual:()=>'',rubric:['a','b','c','d','e'],prompts:Array(19).fill('why'),FormData:class{}};
+vm.runInNewContext(fs.readFileSync('course-ui.js','utf8'),c);
+const curriculum=c.window.OlympiadCurriculum;
+assert.equal(curriculum.stages.length,6);
+assert.equal(curriculum.units.length,15);
+assert.equal(curriculum.topics.length,51);
+assert.equal(new Set(curriculum.topics.map(t=>t.id)).size,51);
+assert.deepEqual(Array.from(curriculum.topics.map(t=>t.id)).sort(),Object.keys(curriculum.variants).sort());
+for(const t of curriculum.topics){
+  assert.ok(t.l.length>=5);
+  assert.equal(t.variant.length,3);
+  assert.ok(Number.isFinite(t.variant[1]));
+  assert.notEqual(t.l[2], t.variant[0]);
+  assert.equal(curriculum.state(t),'待学习');
+  c.window.currLesson(t.id);
+  assert.ok(main.innerHTML.includes('独立变式练习'));
+  assert.ok(main.innerHTML.includes('家长评价'));
+  assert.equal(curriculum.state(t),'学习中');
+}
+assert.equal(curriculum.topics.filter(t=>visual[t.app?'appMap':'methodMap'][t.i]).length,28);
+console.log('Unified curriculum: 6 stages, 15 units, 51 unique topics and variants; all lesson templates render.');
