@@ -18,3 +18,28 @@ assert.ok(html.includes('function renderAnimation()'), 'Missing animation render
 assert.ok(html.includes('function toggleAnim()'), 'Missing animation autoplay controls');
 assert.ok(html.includes('const animationLessons='), 'Missing animation lesson data');
 console.log('Math Explorer smoke checks passed; inline JavaScript parses successfully.');
+
+
+// Check the embedded Three.js lesson registry without a browser/WebGL.
+const vm = require('node:vm');
+const js = fs.readFileSync('course-visual.js','utf8');
+const css = fs.readFileSync('course-visual.css','utf8');
+const context = {window:{},document:{currentScript:{src:'https://example.test/course-visual.js'},documentElement:{},querySelectorAll:()=>[]},URL,MutationObserver:class {observe(){}}};
+vm.runInNewContext(js,context);
+const visual = context.window.MathVisual;
+assert.equal(Object.keys(visual.models).length,12);
+for(const map of [visual.appMap,visual.methodMap]){
+  for(const key of Object.values(map)){
+    assert.ok(visual.models[key], 'Missing visual: '+key);
+    assert.equal(visual.models[key].steps.length,3);
+    const card = visual.card(key);
+    for(const control of ['cv-play','cv-prev','cv-next','cv-reset','cv-range','cv-formula']) assert.ok(card.includes(control),key+' missing '+control);
+  }
+}
+assert.equal(visual.appMap[6],'ratio');
+assert.equal(visual.methodMap[5],'balance');
+assert.equal(visual.methodMap[12],'triangle');
+assert.ok(js.includes('new T.WebGLRenderer'));
+assert.ok(css.includes('.course-visual-stage'));
+assert.ok(html.includes('src="course-visual.js"'));
+console.log('12 embedded visual models and course mappings validated.');
