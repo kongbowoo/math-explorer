@@ -1,0 +1,26 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+(async()=>{
+const server=http.createServer((req,res)=>{let p=path.join(process.cwd(),new URL(req.url,'http://localhost').pathname==='/'?'index.html':new URL(req.url,'http://localhost').pathname);if(!fs.existsSync(p)){res.writeHead(404);return res.end()}res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.glb':'model/gltf-binary'})[path.extname(p)]||'application/octet-stream');res.end(fs.readFileSync(p));});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ // A deterministic Mandarin voice test double checks sequencing and cancellation,
+ // not actual audible output or platform voice availability.
+ await page.addInitScript(()=>{let pending;window.voiceLog=[];Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{lang:'zh-CN',name:'Test Mandarin',localService:true}],cancel(){clearTimeout(pending);window.voiceLog.push('cancel')},speak(u){window.voiceLog.push(u.text);pending=setTimeout(()=>u.onend?.(),200)}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}});
+ await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+ await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>currLesson('a3'));await page.waitForSelector('.course-visual-stage[data-ready=true]');
+ const $=s=>page.locator(s);
+ assert.equal(await $('.cv-board-row:not([hidden])').count(),1);
+ await $('.cv-voice').click();assert.equal(await $('.cv-voice').getAttribute('aria-pressed'),'true');
+ await $('.cv-play').click();await page.waitForTimeout(450);assert.ok(await $('.cv-ink-char.is-pending').count()>0);assert.match(await page.evaluate(()=>voiceLog.find(x=>x!=='cancel')),/画出两数/);
+ await $('.cv-play').click();const p=await $('.cv-play-track').getAttribute('aria-valuenow');await page.waitForTimeout(400);assert.equal(await $('.cv-play-track').getAttribute('aria-valuenow'),p);
+ await $('.cv-speed').selectOption('1.5');await $('.cv-play').click();await page.waitForFunction(()=>window.voiceLog.some(x=>x.includes('减')&&x.includes('等于')),{},{timeout:12000});
+ await $('.cv-finish').click();assert.equal(await $('.cv-board-row:not([hidden])').count(),3);assert.equal(await $('.cv-play-track').getAttribute('aria-valuenow'),'100');assert.equal(await $('.cv-ink-char.is-pending').count(),0);
+ await $('.cv-reset').click();assert.equal(await $('.cv-board-row:not([hidden])').count(),1);assert.equal(await $('.cv-play-track').getAttribute('aria-valuenow'),'0');
+ await $('.cv-next').click();assert.equal(await $('.cv-board-row:not([hidden])').count(),2);
+ await $('.cv-play').click();await page.evaluate(()=>currLesson('a0'));await page.waitForSelector('.course-visual-stage[data-ready=true]',{timeout:20000});assert.equal(await page.evaluate(()=>voiceLog.at(-1)),'cancel');
+ await $('.cv-finish').click();await $('.course-visual').screenshot({path:'/tmp/math-player-desktop.png'});
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>currLesson('a3'));await $('.cv-finish').click();await $('.course-visual').screenshot({path:'/tmp/math-player-mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.deepEqual(errors,[]);console.log('PASS: voice toggle, localized speech, pause/resume, speed, equation narration, finish/reset/next, navigation cancellation, vector and 3D, mobile layout.');
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

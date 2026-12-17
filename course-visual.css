@@ -44,3 +44,23 @@
 .cv-board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px dashed #d9e3dc}.cv-board-head h4{font-size:16px;color:#234735;margin:0}.cv-board-head button{margin:0;font-size:12px;min-height:33px;padding:5px 10px;background:#f0f6f1;border:1px solid #d6e4da;color:#275c46;border-radius:7px}
 .cv-board-rows{display:grid;gap:12px;padding-top:12px}.cv-board-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:5px 0 8px;position:relative}.cv-board-row[hidden]{display:none}.cv-board-index{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#e7efe8;color:#4e7664;font-size:13px;font-weight:700}.cv-board-row.is-current .cv-board-index{background:#225e55;color:white}.cv-board-label{display:block;font-weight:680;color:#30433a;font-size:14px}.cv-board-narration{margin:3px 0 7px;font-size:14px;line-height:1.6;color:#52665b}.cv-board-equation{display:inline-block;font-size:19px;color:#2c6b54;line-height:1.5;padding-bottom:2px;border-bottom:2px solid #a7c7b5}.cv-board-row.is-current .cv-board-equation{color:#225e55;border-color:#225e55}.cv-board-row.is-drawing .cv-board-equation{animation:cv-board-ink .7s ease-out both}@keyframes cv-board-ink{from{clip-path:inset(0 100% 0 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
 @media(max-width:650px){.cv-board{margin:0 13px 12px;padding:13px}.cv-board-row{grid-template-columns:27px minmax(0,1fr);gap:9px}.cv-board-index{width:25px;height:25px}.cv-board-narration{font-size:13px}.cv-board-equation{font-size:16px;overflow-wrap:anywhere}}
+
+/* Whiteboard film player — animated ink and a single synchronized timeline. */
+.cv-player-status{display:flex;align-items:center;gap:12px;padding:0 22px 15px}
+.cv-play-track{height:5px;flex:1;min-width:65px;border-radius:8px;background:#e5edf1;overflow:hidden}
+.cv-play-track span{display:block;height:100%;background:#298578;border-radius:8px;width:0}
+.cv-speech-status{font-size:11px;color:#627b77;max-width:58%;overflow-wrap:anywhere}
+.cv-voice[aria-pressed="true"]{background:#e1f3ec!important;border-color:#88c4ad!important;color:#17674f!important}
+.cv-board{position:relative;overflow:hidden;background-color:#fdfefb;background-image:radial-gradient(#dce7df 0.55px,transparent .55px);background-size:19px 19px}
+.cv-board-row.is-current{background:linear-gradient(90deg,#e6f2e9a0,transparent);border-radius:8px}
+.cv-board-label{font-size:15px;line-height:1.55}
+.cv-board-narration{font-size:15px;line-height:1.8}
+.cv-board-equation{position:relative;border-bottom:none;padding-bottom:5px;font-size:21px}
+.cv-board-equation::after{content:"";position:absolute;bottom:1px;left:0;width:var(--ink-line,100%);height:2px;border-radius:50%;background:#34816d}
+.cv-ink-char.is-pending{opacity:0}
+.cv-pen{position:absolute;left:0;top:0;width:35px;height:7px;background:linear-gradient(0deg,#183b35,#56978b 55%,#bce0d4);border-radius:2px 4px 4px 2px;transform-origin:0 50%;pointer-events:none;z-index:5;box-shadow:1px 2px 4px #193c3530}
+.cv-pen::before{content:"";position:absolute;left:-4px;top:1px;border-top:2.5px solid transparent;border-bottom:2.5px solid transparent;border-right:5px solid #24483c}
+.cv-pen[hidden]{display:none}
+.cv-narrating .cv-formula{visibility:hidden}
+@media(max-width:650px){.cv-player-status{padding:0 14px 12px}.cv-board-narration{font-size:14px}.cv-board-equation{font-size:18px}.cv-pen{width:28px}}
+@media(prefers-reduced-motion:reduce){.cv-pen{display:none}}

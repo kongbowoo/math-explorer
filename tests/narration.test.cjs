@@ -1,0 +1,10 @@
+const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let pending,spoken=[],cancelled=0,updates=[],ended=0;
+const window={speechSynthesis:{getVoices:()=>[{lang:'en-US',name:'English',localService:true},{lang:'zh-TW',name:'Mandarin remote',localService:false},{lang:'zh-CN',name:'Mandarin local',localService:true}],cancel(){cancelled++},speak(u){spoken.push(u.text);pending=u}}};
+window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+const ctx={window,SpeechSynthesisUtterance:window.SpeechSynthesisUtterance};vm.runInNewContext(readFileSync('course-board.js','utf8'),ctx);let b=window.MathBoard;
+assert.match(b.spoken('180 ÷ 90 = 2 小时'),/180\s+除以\s+90\s+等于\s+2 小时/);
+assert.match(b.spoken('20 × 90% = 18'),/百分之90/);
+assert.ok(b.duration('较长的解释文字需要更多的阅读时间')>b.duration('短句'));
+let n=b.narrator(x=>updates.push(x));assert.equal(n.voice().name,'Mandarin local');n.speak('看图',1,()=>ended++);assert.equal(pending.lang,'zh-CN');let old=pending; n.cancel();old.onend();assert.equal(ended,0);n.speak('计算结果',1.5,()=>ended++);pending.onend();pending.onend();assert.equal(ended,1);n.speak('下一步',1,()=>ended++);pending.onerror();assert.equal(ended,2);assert.match(updates.at(-1),/静音/);
+window.speechSynthesis.getVoices=()=>[];assert.equal(n.speak('无语音',1,()=>ended++),false);assert.equal(ended,3);console.log('PASS: Mandarin selection, mathematical reading, timing, cancellation, error and missing-voice fallback.');
