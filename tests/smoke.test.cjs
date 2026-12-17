@@ -27,7 +27,7 @@ const css = fs.readFileSync('course-visual.css','utf8');
 const context = {window:{},document:{currentScript:{src:'https://example.test/course-visual.js'},documentElement:{},querySelectorAll:()=>[]},URL,MutationObserver:class {observe(){}}};
 vm.runInNewContext(js,context);
 const visual = context.window.MathVisual;
-assert.equal(Object.keys(visual.models).length,12);
+assert.equal(Object.keys(visual.models).length,28);
 for(const map of [visual.appMap,visual.methodMap]){
   for(const key of Object.values(map)){
     assert.ok(visual.models[key], 'Missing visual: '+key);
@@ -36,10 +36,12 @@ for(const map of [visual.appMap,visual.methodMap]){
     for(const control of ['cv-play','cv-prev','cv-next','cv-reset','cv-range','cv-formula']) assert.ok(card.includes(control),key+' missing '+control);
   }
 }
+assert.equal(Object.keys(visual.methodMap).length,19);
+assert.equal(Object.keys(visual.appMap).length,9);
 assert.equal(visual.appMap[6],'ratio');
 assert.equal(visual.methodMap[5],'balance');
 assert.equal(visual.methodMap[12],'triangle');
 assert.ok(js.includes('new T.WebGLRenderer'));
 assert.ok(css.includes('.course-visual-stage'));
 assert.ok(/src="course-visual\.js(?:\?[^"]+)?"/.test(html));
-console.log('12 embedded visual models and course mappings validated.');
+console.log('28 embedded visual models and course mappings validated.');
