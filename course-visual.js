@@ -15,9 +15,25 @@ const models={
  train:{title:'列车完全通过桥梁',legend:['列车 · 200米','桥梁 · 400米'],steps:[['车头到达桥头','列车还没有进入桥梁。','车长 200 米'],['车头驶过桥梁','车头走完400米，车尾仍在桥上。','桥长 400 米'],['车尾离开桥尾','车头还需再走200米，列车才完全过桥。','600 ÷ 20 = 30 秒']]},
  square:{title:'数清方阵的最外层',legend:['最外围','内部'],steps:[['组成8×8方阵','每边8人，共64人。','8 × 8 = 64'],['标出外围','上、下各8人，左、右中间各6人。','8 + 8 + 6 + 6'],['只数一次四个角','外围共28人。','8 × 4 − 4 = 28']]},
  trapezoid:{title:'梯形如何转化成长方形',legend:['原梯形','全等梯形'],steps:[['观察一个梯形','上下底4米和8米，面积60平方米。','面积 = 60'],['拼成平行四边形','两个全等梯形拼合，底为12米，面积120平方米。','4 + 8 = 12'],['求出相同的高','平行四边形面积除以底。','120 ÷ 12 = 10 米']]},
+ classify:{title:'按左端点分类，不重复计数',legend:['当前分类','已计数线段'],steps:[['给六个点编号','A、B、C、D、E、F 从左到右排列。','6 个点'],['从左端点开始分类','A连5个点，B连右侧4个点，依此类推。','5 + 4 + 3 + 2 + 1'],['合并所有类别','每条线段恰有一个左端点，所以不重不漏。','15 条线段']]},
+ lines:{title:'由少到多观察分割规律',legend:['长方形','分割线'],steps:[['从一条线开始','一条线把长方形分成2块。','1 + 1 = 2'],['增加到三条线','每条新线与之前的线相交，新增块数依次为2、3。','1 + 1 + 2 + 3 = 7'],['推广到五条线','当交点都在图内且互不重合，每条新线新增最多的块数。','1 + 1 + 2 + 3 + 4 + 5 = 16']]},
+ concrete:{title:'让未知量变为具体数量',legend:['大班 · 60人','小班 · 40人'],steps:[['假设两个班共100人','合分每人6个苹果，所以共有600个苹果。','100 × 6 = 600'],['求大班人数','大班独分每人10个，600个苹果够60人。','600 ÷ 10 = 60'],['求小班独分数量','小班40人，独分600个苹果。','600 ÷ 40 = 15 个']]},
+ trial:{title:'有序试验，寻找最少余量',legend:['36厘米一段','24厘米一段'],steps:[['观察长度','374厘米管子，两种短管长度都是12的倍数。','374 = 12 × 31 + 2'],['尝试组合','选7段36厘米，再选5段24厘米。','7 × 36 + 5 × 24 = 372'],['验证最优','用了372厘米，余2厘米，不能再少。','374 − 372 = 2 厘米']]},
+ average:{title:'移多补少，达到平均',legend:['原产量基准','超出50的部分'],steps:[['画出四天的产量','四天分别是50、55、51、52。','总量 = 208'],['比较超出50的数量','多出的数量分别为0、5、1、2，共8。','0 + 5 + 1 + 2 = 8'],['重新平均分配','每一天补到52，总产量保持不变。','50 + 8 ÷ 4 = 52']]},
+ knockout:{title:'每场比赛淘汰一人',legend:['仍在比赛','已经淘汰'],steps:[['用8人小比赛观察','8名参赛者，最终留下1名冠军。','8 人'],['每场淘汰1人','8人赛一共淘汰7人，共7场。','8 − 1 = 7'],['推广到200人','不管怎样安排比赛，200人必须淘汰199人。','200 − 1 = 199 场']]},
+ bottle:{title:'比较两种装水情况',legend:['同一个空瓶','每杯水'],steps:[['排列两种情况','一个瓶加3杯水重440克，加5杯水重600克。','440 克 / 600 克'],['比较相同与不同','两个瓶一样重，差值来自2杯水。','(600 − 440) ÷ 2 = 80'],['减去3杯水','瓶加3杯水440克，减240克就是空瓶。','440 − 3 × 80 = 200 克']]},
+ assume:{title:'假设全部答对，再调整',legend:['答对 +4分','答错 −4分'],steps:[['假设20题全对','答对每题加4分，最多80分。','20 × 4 = 80'],['与实际成绩比较','实际得56分，少了24分；每将一道正确题改为错题，少8分。','80 − 56 = 24'],['修正三道题','错3道，正确17道。','20 − 24 ÷ 8 = 17 道']]},
+ decimal:{title:'移动小数点等于扩大100倍',legend:['原数的一份','增加的99份'],steps:[['观察原数','两位小数去掉小数点，新数是原数的100倍。','原数 × 100'],['看100等份','原数占1份，增加值53.46占其余99份。','100 − 1 = 99'],['求出一份的大小','将增加值除以99，即得到原数。','53.46 ÷ 99 = 0.54']]},
+ ages:{title:'年龄差保持不变',legend:['8岁的人','14岁的人'],steps:[['画出两人当前年龄','今年分别8岁、14岁，总和22。','8 + 14 = 22'],['同时增长','两人每过一年都增加1岁，年龄差始终6岁。','40 − 22 = 18'],['总和达到40','两人共增加18岁，每人增长9岁。','18 ÷ 2 = 9 年']]},
+ dog:{title:'整体考虑狗的奔跑时间',legend:['人甲 · 60米/分','人乙 · 40米/分'],steps:[['两人相向出发','两人相距2000米，狗速120米/分。','2000 米'],['观察往返过程','狗在两人之间不断往返，但总是在跑。','60 + 40 = 100 米/分'],['相遇时停止','两人20分钟相遇，狗也跑20分钟。','2000 ÷ 100 × 120 = 2400 米']]},
+ cases:{title:'相遇前与相遇后的距离',legend:['甲车 · 38千米/时','乙车 · 42千米/时'],steps:[['两车相向出发','初始距离400千米，速度和80千米/小时。','400 千米'],['先相遇再经过','5小时相遇，之后继续按原方向行驶。','400 ÷ 80 = 5'],['再次相距80千米','相遇后再走1小时，两车相距80千米。','(400 + 80) ÷ 80 = 6 小时']]},
+ adjust:{title:'逐一替换，直到满足条件',legend:['鸡 · 2条腿','兔 · 4条腿'],steps:[['假设10只都是鸡','先得到20条腿。','10 × 2 = 20'],['每换一只多2条腿','实际28条腿，需要增加8条腿。','28 − 20 = 8'],['调整到4只兔','换4只兔恰好多8条腿。','8 ÷ 2 = 4 只兔']]},
+ simplify:{title:'补齐100×100的正方形',legend:['99×99正方形','补上的199个单位'],steps:[['观察原式','把99×99看作一个正方形。','99 × 99'],['补齐一行和一列','补上100格和99格，共199格。','100 + 99 = 199'],['得到完整正方形','新正方形边长为100。','100 × 100 = 10000']]},
+ letters:{title:'用字母表示相等的数量',legend:['原有数量','变化后相同量'],steps:[['设变化后每人x本','原来四人分别有x+2、x−2、x÷2、2x本。','总数 = 45'],['合并未知量','常数+2与−2抵消，剩下4.5x。','4.5x = 45'],['求出x并检验','原来为12、8、5、20本，变化后都为10本。','x = 10 本']]},
+ borrow:{title:'借来还去，不改变净数量',legend:['空瓶','借来的空瓶'],steps:[['喝完买的10瓶','手里有10个空瓶，3个空瓶能换1瓶汽水。','10 个空瓶'],['换4瓶后还剩2个空瓶','每喝一瓶净减少2个空瓶。','10 − 4 × 2 = 2'],['借1个、换1瓶、归还1个','将2个空瓶与借来的1个换汽水，喝完把空瓶还回去。','10 + 4 + 1 = 15 瓶']]},
 };
 const appMap={0:'meeting',1:'chase',2:'chicken',6:'ratio',8:'work',9:'plant',20:'train',25:'square',31:'trapezoid'};
-const methodMap={5:'balance',6:'coal',12:'triangle'};
+const methodMap={0:'classify',1:'lines',2:'concrete',3:'trial',4:'average',5:'balance',6:'coal',7:'knockout',8:'bottle',9:'assume',10:'decimal',11:'ages',12:'triangle',13:'dog',14:'cases',15:'adjust',16:'simplify',17:'letters',18:'borrow'};
 window.MathVisual={models,appMap,methodMap,card(key){
  const d=models[key];if(!d)return '';
  return '<section class="course-visual" data-model="'+key+'"><div class="course-visual-header"><h3>'+d.title+'</h3><small>跟着图形理解每一步</small></div><div class="course-visual-stage" role="img" aria-label="'+d.title+'"><div class="cv-status">正在准备数学模型…</div></div><div class="cv-legend">'+d.legend.map((s,i)=>'<span style="--swatch:'+['#4877db','#21a89b'][i]+'">'+s+'</span>').join('')+'</div><div class="cv-explain" aria-live="polite"><div><strong class="cv-step"></strong><p class="cv-text"></p></div><div class="cv-formula"></div></div><div class="cv-controls"><button type="button" class="cv-play primary">▶ 播放</button><button type="button" class="cv-prev">上一步</button><button type="button" class="cv-next">下一步</button><input class="cv-range" type="range" min="0" max="2" step="1" value="0" aria-label="讲解步骤"><span class="cv-counter">1 / 3</span><button type="button" class="cv-reset">重置</button></div></section>';
@@ -41,13 +57,13 @@ function sceneFor(T,key,scene){
  if(key==='meeting'||key==='chase'){
   const chase=key==='chase',a=car(BLUE),b=car(TEAL);if(!chase)b.rotation.y=Math.PI;
   box(11,.06,1.65,0xb6c6d7,0,.0,0).renderOrder=-2;for(let x=-5;x<=5;x++)box(.48,.025,.045,0xffffff,x,.05,0).renderOrder=-1;
-  label(chase?'快车 42':'甲车 40',0,1.45,0,a,.8);label(chase?'慢车 30':'乙车 50',0,1.45,0,b,.8);
+  let la=label(chase?'快车 42':'甲车 40',-.45,1.45,-.25,a,.8),lb=label(chase?'慢车 30':'乙车 50',-.45,1.45,-.25,b,.8);
   let distance=box(1,.10,.26,GOLD,0,.1,-1.35);label(chase?'同向行驶':'相向行驶',0,.6,2,root,1);
   return p=>{let t=p/2;if(chase){a.position.x=mix(-4.7,3.7,t);b.position.x=mix(-2.3,3.7,t);a.position.z=-.43;b.position.z=.43}else{a.position.x=mix(-4.7,-.52,t);b.position.x=mix(4.7,-.52,t);a.position.z=-.43;b.position.z=.43}distance.position.x=(a.position.x+b.position.x)/2;distance.scale.x=Math.max(.035,Math.abs(a.position.x-b.position.x))};
  }
- if(key==='chicken'){
-  const animals=[];for(let i=0;i<15;i++){const g=group((i%5-2)*1.75,(Math.floor(i/5)-1)*1.58);let body=sphere(.32,BLUE,0,.51,0,g),head=sphere(.20,BLUE,.25,.78,0,g);let beak=box(.17,.1,.12,GOLD,.46,.75,0,g);let ears=[box(.11,.43,.13,TEAL,.18,1.12,-.1,g),box(.11,.43,.13,TEAL,.30,1.12,.1,g)];let legs=[];for(let x of [-.18,.18])for(let z of [-.14,.14])legs.push(cyl(.055,.3,INK,x,.19,z,g));animals.push({body,head,beak,ears,legs})}
-  return p=>animals.forEach((a,i)=>{const rabbit=i<Math.round(Math.max(0,p-1)*6);a.body.material.color.setHex(rabbit?TEAL:BLUE);a.head.material.color.setHex(rabbit?TEAL:BLUE);a.beak.visible=!rabbit;a.ears.forEach(o=>o.visible=rabbit);a.legs.forEach((o,j)=>o.visible=rabbit||j<2)});
+ if(key==='chicken'||key==='adjust'){
+  const animals=[];for(let i=0;i<(key==='adjust'?10:15);i++){const g=group((i%5-2)*1.75,(Math.floor(i/5)-(key==='adjust'?.5:1))*1.58);let body=sphere(.32,BLUE,0,.51,0,g),head=sphere(.20,BLUE,.25,.78,0,g);let beak=box(.17,.1,.12,GOLD,.46,.75,0,g);let ears=[box(.11,.43,.13,TEAL,.18,1.12,-.1,g),box(.11,.43,.13,TEAL,.30,1.12,.1,g)];let legs=[];for(let x of [-.18,.18])for(let z of [-.14,.14])legs.push(cyl(.055,.3,INK,x,.19,z,g));animals.push({body,head,beak,ears,legs})}
+  return p=>animals.forEach((a,i)=>{const rabbit=i<Math.round(Math.max(0,p-1)*(key==='adjust'?4:6));a.body.material.color.setHex(rabbit?TEAL:BLUE);a.head.material.color.setHex(rabbit?TEAL:BLUE);a.beak.visible=!rabbit;a.ears.forEach(o=>o.visible=rabbit);a.legs.forEach((o,j)=>o.visible=rabbit||j<2)});
  }
  if(key==='ratio'||key==='work'){
   const work=key==='work',n=work?12:8,tiles=[];for(let i=0;i<n;i++){const g=group(work?(i%6-2.5)*1.45:(i-3.5)*1.18,work?(Math.floor(i/6)-.5)*1.6:0);let o=box(.97,.42,1,PALE,0,.23,0,g);label(work?'1':'6',0,.85,0,g,.65);tiles.push({g,o})}
@@ -60,7 +76,7 @@ function sceneFor(T,key,scene){
  if(key==='balance'){
   const before=group(),after=group();for(let i=0;i<2;i++){box(1.9,.75,1.08,BLUE,(i-0.5)*2.05,.42,-1.25,before);label('木箱', (i-.5)*2.05,1.17,-1.25,before,.7)}
   for(let i=0;i<6;i++)box(.82,.6,.85,TEAL,(i-2.5)*1.05,.33,1,before);
-  for(let i=0;i<10;i++)box(.82,.6,.85,TEAL,(i%5-2)*1.35,.33,(Math.floor(i/5)-.5)*1.55,after);
+  for(let i=0;i<10;i++)box(.82,.6,.85,TEAL,(i%5-2)*1.35,.33,(Math.floor(i/5)-.5)*2.0,after);
   label('共 300 双鞋',0,.7,2.25);
   return p=>{before.visible=p<.55;after.visible=p>=.55;after.scale.setScalar(mix(.88,1,Math.min(1,p)))};
  }
@@ -87,6 +103,49 @@ function sceneFor(T,key,scene){
   function shape(c){let s=new T.Shape();s.moveTo(-2,0);s.lineTo(2,0);s.lineTo(1,5);s.lineTo(-1,5);s.closePath();let mesh=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.22,bevelEnabled:false}),mat(c));mesh.rotation.x=-Math.PI/2;mesh.position.z=2.5;root.add(mesh);return mesh}
   let a=shape(BLUE),b=shape(TEAL);a.scale.setScalar(.9);b.scale.setScalar(.9);a.position.x=-1.35;b.rotation.z=Math.PI;b.position.set(1.35,0,-2);label('底 = 12 米',0,.6,3);
   return p=>{b.visible=p>.3;b.position.x=mix(4.8,1.35,Math.min(1,p));a.position.x=-1.35};
+ }
+ if(key==='classify'){
+  const points=[],edges=[];for(let i=0;i<6;i++){let x=(i-2.5)*1.75;points.push(x);sphere(.13,BLUE,x,.2,1.25);label('ABCDEF'[i],x,.6,1.7,root,.55)}
+  rod(points[0],1.25,points[5],1.25,PALE);
+  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){let g=group(),z=1.25-(j-i)*.52;rod(points[i],1.25,points[i],z,i===0?BLUE:TEAL,g);rod(points[i],z,points[j],z,i===0?BLUE:TEAL,g);rod(points[j],z,points[j],1.25,i===0?BLUE:TEAL,g);edges.push({g,i,j})}
+  return p=>edges.forEach((o,k)=>{o.g.visible=p<.25?false:p<1.5?o.i===0:k<15});
+ }
+ if(key==='lines'){
+  box(8,.08,4.3,0xe3edfa,0,.04,0).renderOrder=-2;for(let x of [-4,4])rod(x,-2.15,x,2.15,BLUE);for(let z of [-2.15,2.15])rod(-4,z,4,z,BLUE);
+  const slopes=[-.43,-.21,0,.21,.43],offsets=[-.11,.29,-.35,.08,.39],lines=slopes.map((m,i)=>{let o=rod(-4,-4*m+offsets[i],4,4*m+offsets[i],TEAL);o.scale.z=.35;return o});return p=>lines.forEach((o,i)=>o.visible=i<(p<.5?1:p<1.5?3:5));
+ }
+ if(key==='concrete'){
+  const tiles=[];for(let i=0;i<10;i++){let g=group((i%5-2)*1.5,(Math.floor(i/5)-.5)*1.6),o=box(1.15,.4,1,PALE,0,.23,0,g);label('10人',0,.75,0,g,.56);tiles.push({g,o})}
+  return p=>tiles.forEach((a,i)=>{a.o.material.color.setHex(p<.5?PALE:i<6?BLUE:TEAL);a.g.position.z=(Math.floor(i/5)-.5)*1.6;});
+ }
+ if(key==='trial'){
+  let g=group(),all=box(10,.4,.6,PALE,0,.22,0,g);let seg=[],x=-5;for(let j=0;j<12;j++){let w=(j<7?36:24)/374*10;let o=box(w-.025,.42,.68,j<7?BLUE:TEAL,x+w/2,.24,0);seg.push(o);x+=w}let rest=box(.07,.42,.7,GOLD,4.96,.24,0);label('374 cm',0,.75,1.3);return p=>{all.visible=p<.4;seg.forEach((o,i)=>o.visible=p>=.4&&i<Math.round(p>=1?12:12*p));rest.visible=p>=1.5};
+ }
+ if(key==='average'||key==='ages'||key==='letters'){
+  const configs={average:{a:[50,55,51,52],b:[52,52,52,52],max:55,base:50},ages:{a:[8,14],b:[17,23],max:23,base:0},letters:{a:[12,8,5,20],b:[10,10,10,10],max:20,base:0}};let c=configs[key],bars=[],base=key==='average'?1.4:0;
+  for(let i=0;i<c.a.length;i++){let x=(i-(c.a.length-1)/2)*2;let g=group(x,0),body=box(1.2,1,1,i%2?TEAL:BLUE,0,.5,0,g);let ext=box(1.19,1,.99,TEAL,0,.5,0,g);label(key==='average'?'第'+(i+1)+'天':key==='letters'?'第'+(i+1)+'人':i===0?'甲':'乙',0,.45,1.2,g,.65);let initial=label(String(c.a[i]),0,3.45,0,g,.7),final=label(String(c.b[i]),0,3.45,0,g,.7);bars.push({body,ext,initial,final})}
+  return p=>bars.forEach(({body,ext,initial,final},i)=>{initial.visible=p<1.5;final.visible=p>=1.5;let v=mix(c.a[i],c.b[i],Math.max(0,p-1));if(key==='average'){body.scale.y=base;body.position.y=base/2;ext.scale.y=Math.max(.001,(v-50)*.4);ext.position.y=base+ext.scale.y/2;body.material.color.setHex(BLUE)}else{body.scale.y=v/c.max*3.1;body.position.y=body.scale.y/2;ext.visible=false;if(key==='letters')body.material.color.setHex(p>1.5?TEAL:BLUE)}});
+ }
+ if(key==='knockout'||key==='assume'){
+  let n=key==='knockout'?8:20,tiles=[];for(let i=0;i<n;i++){let cols=key==='knockout'?8:5;let g=group((i%cols-(cols-1)/2)*1.12,(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*1.05);let body=box(.86,.5,.8,BLUE,0,.25,0,g);label(key==='knockout'?(i+1)+'':'+4',0,.77,0,g,.5);let wrong=label('−4',0,.77,0,g,.5);wrong.visible=false;tiles.push({g,body,wrong})}
+  return p=>tiles.forEach(({g,body,wrong},i)=>{let active=key==='knockout'?i<Math.round(p*3.5):i>=n-Math.round(Math.max(0,p-1)*3);body.material.color.setHex(active?TEAL:BLUE);g.scale.setScalar(key==='knockout'&&active?.6:1);if(key==='assume'&&active){g.children[1].visible=false;wrong.visible=true}else {g.children[1].visible=true;wrong.visible=false}});
+ }
+ if(key==='bottle'){
+  let cups=[],bottles=[];for(let row=0;row<2;row++){let z=row?1.2:-1.2;let g=group(-3.3,z);bottles.push(g);cyl(.4,.95,BLUE,0,.5,0,g);cyl(.21,.25,BLUE,0,1.1,0,g);label(row?'600克':'440克',-.1,1.4,0,g,.65);for(let j=0;j<(row?5:3);j++){let cup=cyl(.25,.55,TEAL,-1.9+j*.9,.3,z);cups.push({cup,row,j})}}
+  let result=group();cyl(.4,.95,BLUE,0,.5,0,result);cyl(.21,.25,BLUE,0,1.1,0,result);label('200克',0,1.6,0,result,.8);return p=>{result.visible=p>=1.5;bottles.forEach(g=>g.visible=p<1.5);cups.forEach(({cup,row,j})=>{cup.visible=p<1.5;cup.material.color.setHex(p>.5&&row===1&&j>=3?GOLD:TEAL)})};
+ }
+ if(key==='decimal'||key==='simplify'){
+  const tiles=[];if(key==='decimal'){for(let j=0;j<100;j++){let x=(j%10-4.5)*.49,z=(Math.floor(j/10)-4.5)*.49;tiles.push(box(.45,.20,.45,j===0?BLUE:PALE,x,.1,z))}return p=>tiles.forEach((o,i)=>{o.material.color.setHex(i===0?BLUE:p>.5?TEAL:PALE)})}
+  box(5.94,.20,5.94,BLUE,-.03,.1,-.03);let right=box(.06,.22,6,TEAL,2.97,.12,0),bottom=box(5.94,.22,.06,TEAL,-.03,.12,2.97);label('99 × 99',0,.8,0);return p=>{right.visible=bottom.visible=p>.5;};
+ }
+ if(key==='dog'||key==='cases'){
+  let a=key==='cases'?car(BLUE):group(),b=key==='cases'?car(TEAL):group();if(key==='cases')b.rotation.y=Math.PI;else{for(let [g,c] of [[a,BLUE],[b,TEAL]]){cyl(.19,.7,c,0,.4,0,g);sphere(.23,c,0,.9,0,g)}}
+  box(11,.06,1.3,0xc4d1df,0,0,0).renderOrder=-2;let dog=group();if(key==='dog'){box(.5,.3,.3,GOLD,0,.35,0,dog);sphere(.16,GOLD,.3,.49,0,dog);for(let x of [-.16,.16])for(let z of [-.12,.12])cyl(.045,.24,GOLD,x,.12,z,dog)}else dog.visible=false;
+  return p=>{let t=key==='cases'?(p<=1?p*5:5+p-1):p*10;let factor=key==='cases'?9/400:9/2000;a.position.x=-4.5+t*(key==='cases'?38:60)*factor;b.position.x=4.5-t*(key==='cases'?42:40)*factor;a.position.z=-.45;b.position.z=.45;if(key==='dog'){let at=0,direction=1,time=0;for(let k=0;k<100&&time<t;k++){let target=direction===1?2000-40*time:60*time,dt=Math.abs(target-at)/(direction===1?160:180);let elapsed=Math.min(dt,t-time);at+=direction*120*elapsed;time+=elapsed;direction*=-1;if(dt<1e-6)break}dog.position.x=-4.5+at*factor;dog.position.z=1.1}};
+ }
+ if(key==='borrow'){
+  let empties=[];for(let i=0;i<11;i++){let g=group((i%6-2.5)*1.2,(Math.floor(i/6)-.5)*1.6);cyl(.30,.65,i===10?TEAL:BLUE,0,.32,0,g);cyl(.14,.24,i===10?TEAL:BLUE,0,.76,0,g);empties.push(g)}
+  let final=group(0,0);cyl(.36,.82,GOLD,0,.45,0,final);cyl(.15,.26,GOLD,0,1,0,final);label('换到1瓶，喝完归还空瓶',0,1.55,0,final,1.25);return p=>{final.visible=p>=1.75;empties.forEach((o,i)=>{o.visible=p<.5?i<10:p<1.5?i<2:p<1.75?i<2||i===10:false})};
  }
  return ()=>{};
 }
