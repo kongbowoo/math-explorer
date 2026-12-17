@@ -32,3 +32,10 @@
 .cv-explain strong{font-size:17px}.cv-explain p{font-size:15px;line-height:1.65}
 .cv-formula{font-size:16px;letter-spacing:.015em}
 @media(max-width:650px){.cv-speed-label{margin-left:auto}.cv-legend{font-size:12px;gap:10px}.cv-model-label{padding:1px 3px}.cv-explain strong{font-size:16px}.cv-formula{font-size:15px}}
+/* Studio-lit spatial models and exact vector mathematics share one visual language. */
+.course-visual-stage,.lesson-shell .course-visual-stage{background-color:#f3f6f8;background-image:radial-gradient(ellipse at 50% 20%,#fff 5%,#eef3f5 68%,#e2e9ee 100%);background-size:auto}
+.course-visual-stage.cv-vector-stage{background-color:#f8fafb;background-image:radial-gradient(#dce4e9 .7px,transparent .7px);background-size:20px 20px}
+.cv-svg{display:block;width:100%;height:100%;font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-weight:600;overflow:visible}
+.cv-svg .svg-label{font-size:17px;fill:#3f566b;font-weight:580}.cv-svg .svg-value{font-size:21px;font-weight:750}.cv-svg .svg-value:not([fill]){fill:#243d56}.cv-svg .svg-cell{font-size:17px;font-weight:700}
+.cv-formula .katex{font-size:1.12em}.cv-formula .katex-html{white-space:normal}.cv-formula .katex-display{margin:0}
+@media(max-width:650px){.course-visual-stage.cv-vector-stage{height:clamp(180px,48vw,270px)}.cv-svg .svg-label{font-size:20px}.cv-svg .svg-value{font-size:23px}.cv-svg .svg-cell{font-size:19px}.cv-formula .katex{font-size:1.04em}}
