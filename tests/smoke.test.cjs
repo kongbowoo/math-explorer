@@ -25,9 +25,10 @@ const vm = require('node:vm');
 const js = fs.readFileSync('course-visual.js','utf8');
 const css = fs.readFileSync('course-visual.css','utf8');
 const context = {window:{},document:{currentScript:{src:'https://example.test/course-visual.js'},documentElement:{},querySelectorAll:()=>[]},URL,MutationObserver:class {observe(){}}};
+vm.runInNewContext(fs.readFileSync('course-hybrid.js','utf8'),context);
 vm.runInNewContext(js,context);
 const visual = context.window.MathVisual;
-assert.equal(Object.keys(visual.models).length,28);
+assert.equal(Object.keys(visual.models).length,51);
 for(const map of [visual.appMap,visual.methodMap]){
   for(const key of Object.values(map)){
     assert.ok(visual.models[key], 'Missing visual: '+key);
@@ -37,14 +38,22 @@ for(const map of [visual.appMap,visual.methodMap]){
   }
 }
 assert.equal(Object.keys(visual.methodMap).length,19);
-assert.equal(Object.keys(visual.appMap).length,9);
+assert.equal(Object.keys(visual.appMap).length,32);
 assert.equal(visual.appMap[6],'ratio');
 assert.equal(visual.methodMap[5],'balance');
 assert.equal(visual.methodMap[12],'triangle');
 assert.ok(js.includes('new T.WebGLRenderer'));
+assert.ok(js.includes('MeshPhysicalMaterial'));
+assert.ok(js.includes('window.gsap.to'));
+assert.ok(js.includes('window.katex.render'));
+assert.ok(html.includes('gsap@3.13.0'));
+assert.ok(html.includes('katex@0.16.22'));
+const hybrid=context.window.MathHybrid;
+for(const key of hybrid.exact){for(const step of [0,1,2]){const svg=hybrid.svg(key,step);assert.ok(svg.startsWith('<svg'));assert.ok(svg.includes('</svg>'));assert.ok(svg.length>250,key+' empty');assert.ok(!/NaN|undefined|Infinity/.test(svg),key+' invalid')}}
+assert.equal(hybrid.exact.size,32);
 assert.ok(css.includes('.course-visual-stage'));
 assert.ok(/src="course-visual\.js(?:\?[^"]+)?"/.test(html));
-console.log('28 embedded visual models and course mappings validated.');
+console.log('51 embedded hybrid visual models and course mappings validated.');
 
 
 // Verify integrated curriculum coverage and progress logic in an isolated DOM stub.
@@ -71,5 +80,5 @@ for(const t of curriculum.topics){
   assert.ok(main.innerHTML.includes('家长评价'));
   assert.equal(curriculum.state(t),'学习中');
 }
-assert.equal(curriculum.topics.filter(t=>visual[t.app?'appMap':'methodMap'][t.i]).length,28);
+assert.equal(curriculum.topics.filter(t=>visual[t.app?'appMap':'methodMap'][t.i]).length,51);
 console.log('Unified curriculum: 6 stages, 15 units, 51 unique topics and variants; all lesson templates render.');
