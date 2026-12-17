@@ -19,7 +19,7 @@ try{
  await $('.cv-reset').click();assert.equal(await $('.cv-board-row:not([hidden])').count(),1);assert.equal(await $('.cv-play-track').getAttribute('aria-valuenow'),'0');
  await $('.cv-next').click();assert.equal(await $('.cv-board-row:not([hidden])').count(),2);
  await $('.cv-play').click();await page.evaluate(()=>currLesson('a0'));await page.waitForSelector('.course-visual-stage[data-ready=true]',{timeout:20000});assert.equal(await page.evaluate(()=>voiceLog.at(-1)),'cancel');
- await $('.cv-finish').click();await $('.course-visual').screenshot({path:'/tmp/math-player-desktop.png'});
+ await $('.cv-finish').click();assert.equal(await $('.course-visual-stage').getAttribute('data-mode'),'2d');await $('.cv-view-3d').click();await page.waitForSelector('.course-visual-stage[data-mode=3d][data-ready=true]',{timeout:20000});await $('.cv-view-2d').click();assert.equal(await $('.course-visual-stage').getAttribute('data-mode'),'2d');assert.equal(await $('.cv-board-row:not([hidden])').count(),3);await $('.course-visual').screenshot({path:'/tmp/math-player-desktop.png'});
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>currLesson('a3'));await $('.cv-finish').click();await $('.course-visual').screenshot({path:'/tmp/math-player-mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);console.log('PASS: voice toggle, localized speech, pause/resume, speed, equation narration, finish/reset/next, navigation cancellation, vector and 3D, mobile layout.');
  }finally{await browser.close();server.close()}

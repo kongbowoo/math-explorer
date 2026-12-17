@@ -50,7 +50,11 @@ assert.ok(html.includes('gsap@3.13.0'));
 assert.ok(html.includes('katex@0.16.22'));
 const hybrid=context.window.MathHybrid;
 for(const key of hybrid.exact){for(const step of [0,1,2]){const svg=hybrid.svg(key,step);assert.ok(svg.startsWith('<svg'));assert.ok(svg.includes('</svg>'));assert.ok(svg.length>250,key+' empty');assert.ok(!/NaN|undefined|Infinity/.test(svg),key+' invalid')}}
-assert.equal(hybrid.exact.size,32);
+assert.equal(hybrid.exact.size,51);
+for (const key of Object.keys(visual.models)) assert.ok(hybrid.exact.has(key), key+' missing default 2D diagram');
+assert.equal(visual.spatial.size,10);
+for (const key of visual.spatial) assert.ok(visual.card(key).includes('cv-view-3d'));
+for (const key of ['average','work','assume','letters','ages','trial','concrete','knockout','triangle','trapezoid']) assert.ok(!visual.card(key).includes('cv-view-3d'));
 assert.ok(css.includes('.course-visual-stage'));
 assert.ok(/src="course-visual\.js(?:\?[^"]+)?"/.test(html));
 console.log('51 embedded hybrid visual models and course mappings validated.');

@@ -77,8 +77,83 @@ function graph(p,key){const k=Math.max(0,Math.min(2,p)),step=k<.55?0:k<1.55?1:2;
  case 'coal':{const big=16-8*Math.min(1,k),small=10-8*Math.min(1,k),x=155,w=30;return label(95,95,'第一堆')+label(95,190,'第二堆')+rect(x,66,16*w,45,P)+rect(x,161,10*w,45,P)+rect(x,66,big*w,45,B)+rect(x,161,small*w,45,G)+brace(x+small*w,x+big*w,224,'差6吨')+val(400,35,k<.8?'原来16吨与10吨':'每堆各烧8吨')+(k>=1.5?val(400,285,'共烧16吨'):'')}
  case 'square':{for(let i=0;i<64;i++){let x=295+i%8*30,y=35+Math.floor(i/8)*30,edge=i%8===0||i%8===7||i<8||i>=56;a+=circle(x,y,9,step===0?G:edge?B:P)}return a+val(150,130,'8 × 8')+(step>0?val(655,130,step===2?'28人':'外围蓝色'):'')}
  case 'simplify':return rect(275,25,250,250,P,0)+rect(275,25,247.5,247.5,B,0)+(step>0?rect(522.5,25,2.5,250,Y,0)+rect(275,272.5,247.5,2.5,Y,0):'')+val(400,150,'99²')+label(150,135,step>0?'补一行、一列':'边长99')+label(650,135,step===2?'100² = 10000':'199格');
+ // Flat mathematical diagrams: proportional lengths, discrete objects, and explicit quantities.
+ case 'meeting':case 'chase':case 'cases':case 'dog':{
+  const chase=key==='chase',cases=key==='cases',dog=key==='dog',total=chase?24:cases?400:dog?2000:180,va=chase?42:cases?38:dog?60:40,vb=chase?30:cases?42:dog?40:50;
+  const time=cases?(k<=1?k*5:5+(k-1)):dog?k*10:k;
+  const aa=va*time,bb=chase?total+vb*time:total-vb*time;
+  const extent=chase?90:total,scale=560/extent,x=120,ax=x+aa*scale,bx=x+bb*scale;
+  const dist=Math.abs(bb-aa),fmt=n=>String(Math.round(n*10)/10),unit=dog?'米':'千米',tm=dog?'分钟':'小时';
+  const arrow=(x1,x2,y,c)=>line(x1,y,x2,y,c,'style="stroke-width:3"')+'<path d="M'+(x2-8*Math.sign(x2-x1))+','+(y-5)+' L'+x2+','+y+' L'+(x2-8*Math.sign(x2-x1))+','+(y+5)+'" fill="none" stroke="'+c+'" stroke-width="3"/>';
+  a=line(x,146,x+560,146,P,'style="stroke-width:7"')+line(x,126,x,166,S)+line(x+560,126,x+560,166,S);
+  a+=circle(ax,112,15,B)+circle(bx,181,15,G)+line(ax,127,ax,146,B)+line(bx,146,bx,166,G);
+  a+=label(ax,83,(dog?'甲':'甲车')+' '+va)+label(bx,217,(dog?'乙':'乙车')+' '+vb);
+  a+=arrow(ax,Math.min(746,ax+40),112,B)+arrow(bx,Math.max(46,Math.min(746,bx+(chase?40:-40))),181,G);
+  if(dist>1)a+=brace(Math.min(ax,bx),Math.max(ax,bx),246,'相距 '+fmt(dist)+' '+unit);else a+=val((ax+bx)/2,277,chase?'追上':'相遇');
+  if(dog){let at=0,dir=1,t=0;for(let i=0;i<80&&t<time;i++){let dt=Math.abs((dir===1?total-vb*t:va*t)-at)/(dir===1?120+vb:120+va);let d=Math.min(dt,time-t);at+=dir*120*d;t+=d;dir*=-1;if(dt<1e-6)break}a+=circle(x+at*scale,146,8,Y)+label(400,35,'狗累计跑 '+fmt(time*120)+' 米');}
+  else a+=val(400,35,'经过 '+fmt(time)+' '+tm)+(cases&&step===2?label(400,60,'相遇前4小时也相距80千米'):'');
+  return a;
+ }
+ case 'train':{
+  const x=350,y=120,w=220,L=110,head=x+(k<=1?220*k:220+110*(k-1)),left=head-L;
+  a=rect(x,y-7,w,14,'#abbfca',2)+line(90,y+35,720,y+35,S)+rect(left,y-45,L,42,B,6)+tx(left+L/2,y-18,'列车','text-anchor="middle" fill="#fff" class="svg-cell"')+circle(left+18,y+2,6,I)+circle(head-18,y+2,6,I);
+  a+=line(x,y-12,x,y+54,S,'stroke-dasharray="4 4"')+line(x+w,y-12,x+w,y+54,S,'stroke-dasharray="4 4"')+brace(x,x+w,198,'桥长 400 米')+brace(left,head,34,'车长 200 米');
+  return a+val(400,265,'车头已走 '+Math.round((head-x)*200/L)+' 米'+(step===2?' · 完全过桥':''));
+ }
+ case 'chicken':case 'adjust':{
+  const n=key==='chicken'?15:10,r=key==='chicken'?6:4,rabbits=Math.round(Math.max(0,k-1)*r);
+  for(let i=0;i<n;i++){const xx=155+i%5*122,yy=61+Math.floor(i/5)*70,rb=i<rabbits,c=rb?G:B; a+=rect(xx,yy,96,60,rb?'#e4f4ed':'#ecf3fc',8)+tx(xx+48,yy+20,rb?'兔':'鸡','text-anchor="middle" fill="'+c+'" class="svg-cell"');for(let j=0;j<(rb?4:2);j++)a+=line(xx+48+(j-(rb?1.5:.5))*13,yy+30,xx+48+(j-(rb?1.5:.5))*13,yy+48,c,'style="stroke-width:5"')}
+  return a+val(400,32,'鸡 '+(n-rabbits)+' 只　兔 '+rabbits+' 只')+val(400,285,'当前 '+(n*2+2*rabbits)+' 条腿'+(step===1?'　目标 '+(n*2+2*r)+' 条腿':''));
+ }
+ case 'plant':{
+  const x=82,w=53;for(let i=0;i<=12;i++){let xx=x+i*w;a+=line(xx,113,xx,154,S)+label(xx,180,i*5);if(step>0&&(i<12||step===2))a+=circle(xx,104,9,i===12?Y:B)}
+  return line(x,139,x+12*w,139,S,'style="stroke-width:3"')+a+brace(x,x+w,204,'5米')+brace(x,x+12*w,253,'全长60米')+val(400,39,step===0?'12个间隔':step===1?'每个间隔左端种树：12棵':'最后一个端点补1棵：13棵');
+ }
+ case 'balance':{
+  const row=(n,y,c,span=1)=>Array.from({length:n},(_,i)=>rect(120+i*56*span,y,56*span-6,53,c,6)+tx(120+i*56*span+(56*span-6)/2,y+32,span===2?'木箱':'纸箱','text-anchor="middle" fill="#fff" class="svg-cell"')).join('');
+  if(step===0){a=row(2,77,B,2);for(let i=0;i<6;i++)a+=rect(344+i*56,77,50,53,G,6)+tx(369+i*56,109,'纸箱','text-anchor="middle" fill="#fff" class="svg-cell"')}
+  else a=row(10,77,G);
+  return a+val(400,40,step===0?'2木箱 + 6纸箱 = 300双鞋':'10个纸箱 = 300双鞋')+brace(120,674,153,'总量保持不变')+label(400,222,step===0?'每个木箱 = 2个纸箱':step===1?'2 × 2 + 6 = 10':'每个纸箱装 30 双鞋');
+ }
+ case 'work':{
+  for(let i=0;i<12;i++){let xx=100+i%6*100,yy=75+Math.floor(i/6)*75,filled=step===0?false:step===1?i<3:true,c=filled?(i%3<2?B:G):P;a+=rect(xx,yy,88,64,c,6)+tx(xx+44,yy+39,filled?(i%3<2?'甲':'乙'):'1','text-anchor="middle" fill="'+(filled?'#fff':I)+'" class="svg-value"')}
+  return a+val(400,37,step===0?'工程总量 12 格':step===1?'一天合做 3 格':'每3格为一天，共4天')+label(400,255,'甲：2格/天　　乙：1格/天');
+ }
+ case 'concrete':{
+  const xx=135,w=5.3;return rect(xx,78,w*100,48,P)+rect(xx,78,w*60,48,step>0?B:P)+rect(xx+w*60,78,w*40,48,step>0?G:P)+tx(xx+w*30,108,step>0?'大班60人':'假设共100人','text-anchor="middle" class="svg-cell" fill="'+(step>0?'#fff':I)+'"')+(step>0?tx(xx+w*80,108,'小班40人','text-anchor="middle" class="svg-cell" fill="#fff"'):'')+brace(xx,xx+w*100,151,'苹果总量 600 个')+val(400,35,step===0?'100人 × 6个':step===1?'600 ÷ 10 = 60人':'600 ÷ 40 = 15个')+label(400,246,step===2?'小班每人15个':'苹果总量不变');
+ }
+ case 'trial':{
+  const x=105,w=570/374;let xx=x;a=rect(x,110,570,48,P,3);if(step>0){for(let i=0;i<12;i++){let len=i<7?36:24;a+=rect(xx,110,len*w-1,48,i<7?B:G,2);if(i===0||i===7)a+=label(xx+len*w/2,100,len+'cm');xx+=len*w}a+=line(xx,95,xx,176,Y,'style="stroke-width:3"')+label(680,201,'余2cm')}
+  return a+brace(x,x+570,227,'总长374厘米')+val(400,48,step===0?'36和24都是12的倍数':step===1?'7段36cm + 5段24cm':'374 − 372 = 2cm');
+ }
+ case 'average':{
+  let vals=[50,55,51,52];for(let i=0;i<4;i++){let xx=190+i*112,v=vals[i]+(52-vals[i])*Math.max(0,k-1);a+=rect(xx,163,72,62,B,4)+rect(xx,163-(v-50)*18,72,(v-50)*18,G,4)+val(xx+36,151-(v-50)*18,Math.round(v))+label(xx+36,250,'第'+(i+1)+'天')}
+  a+=line(160,127,650,127,S,'stroke-dasharray="5 5"')+label(675,132,'52')+label(106,200,'50基准');return a+val(400,30,step===0?'四天总量208':step===1?'超出50的量共8':'移多补少，每天52');
+ }
+ case 'knockout':{
+  const n=step===0?8:step===1?4:1;for(let i=0;i<8;i++){const xx=135+i*76;a+=circle(xx,126,24,i<n?B:P)+tx(xx,133,i+1,'text-anchor="middle" fill="'+(i<n?'#fff':I)+'" class="svg-value"');if(i>=n)a+=line(xx-13,113,xx+13,139,Y)+line(xx-13,139,xx+13,113,Y)}
+  return a+val(400,45,step===0?'8名参赛者':step===1?'每场淘汰1人':'最终留下1名冠军')+val(400,234,step===2?'200人淘汰199人 = 199场':step===1?'8人比赛共需7场':'');
+ }
+ case 'bottle':{
+  const row=(n,y,total)=>{let q=rect(126,y,150,48,B,6)+tx(201,y+31,'空瓶','text-anchor="middle" fill="#fff" class="svg-value"');for(let i=0;i<n;i++)q+=rect(282+i*60,y,54,48,G,6)+tx(309+i*60,y+31,'水','text-anchor="middle" fill="#fff" class="svg-cell"');return q+label(640,y+29,total+'克')};
+  a=row(3,57,440)+row(5,142,600);if(step>0)a+=brace(462,582,206,'多2杯 = 160克');return a+val(400,30,step===0?'同一个空瓶，水量不同':step===1?'每杯水 = 80克':'空瓶 = 200克')+(step===2?label(400,270,'440 - 3 × 80 = 200'):'');
+ }
+ case 'assume':{
+  const wrong=Math.round(Math.max(0,k-1)*3);for(let i=0;i<20;i++){let x=180+i%10*46,y=74+Math.floor(i/10)*66,c=i>=20-wrong?Y:B;a+=rect(x,y,40,55,c,5)+tx(x+20,y+33,i>=20-wrong?'−4':'+4','text-anchor="middle" fill="'+(c===Y?I:'#fff')+'" class="svg-cell"')}
+  return a+val(400,35,'当前 '+(80-8*wrong)+' 分')+label(400,244,step===0?'20道全对':step===1?'一道改错，少8分；目标56分':'17道正确，3道错误');
+ }
+ case 'ages':{const x=130,w=23,inc=9*Math.max(0,k-1);let aa=8+inc,bb=14+inc;return label(85,91,'甲')+label(85,181,'乙')+rect(x,60,8*w,53,B)+rect(x+8*w,60,inc*w,53,Y)+rect(x,150,14*w,53,G)+rect(x+14*w,150,inc*w,53,Y)+label(x+aa*w/2,51,Math.round(aa)+'岁')+label(x+bb*w/2,141,Math.round(bb)+'岁')+brace(x+aa*w,x+bb*w,222,'始终相差6岁')+val(400,285,step===0?'当前年龄和22岁':step===1?'两人还需共增加18岁':'9年后：17岁和23岁');}
+ case 'letters':{
+  const captions=['x+2','x−2','x÷2','2x'],original=[12,8,5,20],x=245,w=19;
+  for(let i=0;i<4;i++){let v=step===2?10:original[i],y=48+i*55;a+=label(130,y+21,'第'+(i+1)+'人')+rect(x,y,v*w,38,step===2?G:B,5)+tx(x+v*w+12,y+25,step===2?'10本':captions[i],'class="svg-value"')}
+  return a+val(400,24,step===0?'原来四人的书数':step===1?'合并：4.5x = 45':'变化后相同：x = 10');
+ }
+ case 'borrow':{
+  const n=step===0?10:step===1?2:3;for(let i=0;i<n;i++){let xx=step===0?115+i*57:315+i*57;a+=rect(xx,116,39,66,i===2&&step===2?Y:B,8)+rect(xx+12,102,15,18,i===2&&step===2?Y:B,2)+tx(xx+19,153,'空','text-anchor="middle" fill="#fff" class="svg-cell"')}
+  return a+val(400,43,step===0?'买10瓶，喝完剩10个空瓶':step===1?'换4瓶，剩2个空瓶':'借1个空瓶，凑够3个')+label(400,242,step===2?'换1瓶喝完，归还空瓶；共喝15瓶':'3个空瓶换1瓶，净减少2个空瓶');
+ }
  default:return '';
  }}
-const exact=new Set(['sumdiff','dilution','concentrate','diffratio','surplus','grass','ageapp','weekday','unitprice','regroup','summultiple','diffmultiple','scaleup','boat','clock','proportion','profit','interest','magic','pigeonhole','trianglecount','lcm','minimum','classify','triangle','trapezoid','ratio','coal','square','simplify','lines','decimal']);
+const exact=new Set(['sumdiff','dilution','concentrate','diffratio','surplus','grass','ageapp','weekday','unitprice','regroup','summultiple','diffmultiple','scaleup','boat','clock','proportion','profit','interest','magic','pigeonhole','trianglecount','lcm','minimum','classify','triangle','trapezoid','ratio','coal','square','simplify','lines','decimal','meeting','chase','chicken','plant','balance','work','train','concrete','trial','average','knockout','bottle','assume','ages','dog','cases','adjust','letters','borrow']);
 window.MathHybrid={models,appMap,exact,svg(key,p){return '<svg xmlns="http://www.w3.org/2000/svg" class="cv-svg" viewBox="0 0 800 300" aria-hidden="true" preserveAspectRatio="xMidYMid meet">'+graph(p,key)+'</svg>'},latex(s){const symbols={'×':'\\times ','÷':'\\div ','−':'-','≈':'\\approx ','²':'^{2}','%':'\\%','°':'^{\\circ}','…':'\\ldots ','∶':':' };return String(s).replace(/[×÷−≈²%°…∶]/g,m=>symbols[m]).replace(/[\u3400-\u9fff]+(?:[\u3400-\u9fff\s]*[\u3400-\u9fff])?/g,m=>'\\text{'+m+'}').replace(/([A-Za-z]+)(?![A-Za-z])(?=\s*\/)/g,'$1')}}
 })();
