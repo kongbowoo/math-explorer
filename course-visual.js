@@ -1,7 +1,7 @@
 /* Course-only Three.js teaching diagrams, with a fixed orthographic camera.
    Each keyframe is based on the actual example in the course. */
 (()=>{
-const BLUE=0x4877db, TEAL=0x21a89b, GOLD=0xf0b45c, INK=0x30466b, PALE=0xcbd9e8;
+const BLUE=0x3165c9, TEAL=0x138b78, GOLD=0xe5a52c, INK=0x263c51, PALE=0xd7e2ea;
 const models={
  meeting:{title:'两车相向而行',legend:['甲车 · 40 千米/小时','乙车 · 50 千米/小时'],steps:[['观察起点','两车相距180千米，相向出发。','180 千米'],['行驶一小时','甲走40千米，乙走50千米，距离缩短90千米。','40 + 50 = 90'],['到达相遇点','两车一起走完180千米。','180 ÷ 90 = 2 小时']]},
  chase:{title:'快车追上慢车',legend:['快车 · 42 千米/小时','慢车 · 30 千米/小时'],steps:[['观察领先距离','慢车领先24千米，两车同向行驶。','24 千米'],['追近一小时','快车每小时比慢车多走12千米。','42 − 30 = 12'],['两车追上','领先距离缩为0。','24 ÷ 12 = 2 小时']]},
@@ -36,7 +36,7 @@ const appMap={0:'meeting',1:'chase',2:'chicken',6:'ratio',8:'work',9:'plant',20:
 const methodMap={0:'classify',1:'lines',2:'concrete',3:'trial',4:'average',5:'balance',6:'coal',7:'knockout',8:'bottle',9:'assume',10:'decimal',11:'ages',12:'triangle',13:'dog',14:'cases',15:'adjust',16:'simplify',17:'letters',18:'borrow'};
 window.MathVisual={models,appMap,methodMap,card(key){
  const d=models[key];if(!d)return '';
- return '<section class="course-visual" data-model="'+key+'"><div class="course-visual-header"><h3>'+d.title+'</h3><small>跟着图形理解每一步</small></div><div class="course-visual-stage" role="img" aria-label="'+d.title+'"><div class="cv-status">正在准备数学模型…</div></div><div class="cv-legend">'+d.legend.map((s,i)=>'<span style="--swatch:'+['#4877db','#21a89b'][i]+'">'+s+'</span>').join('')+'</div><div class="cv-explain" aria-live="polite"><div><strong class="cv-step"></strong><p class="cv-text"></p></div><div class="cv-formula"></div></div><div class="cv-controls"><button type="button" class="cv-play primary">▶ 播放</button><button type="button" class="cv-prev">上一步</button><button type="button" class="cv-next">下一步</button><input class="cv-range" type="range" min="0" max="2" step="1" value="0" aria-label="讲解步骤"><span class="cv-counter">1 / 3</span><button type="button" class="cv-reset">重置</button></div></section>';
+ return '<section class="course-visual" data-model="'+key+'"><div class="course-visual-header"><h3>'+d.title+'</h3><small>跟着图形理解每一步</small></div><div class="course-visual-stage" role="img" aria-label="'+d.title+'"><div class="cv-status">正在准备数学模型…</div></div><div class="cv-legend">'+d.legend.map((s,i)=>'<span style="--swatch:'+['#3165c9','#138b78'][i]+'">'+s+'</span>').join('')+'</div><div class="cv-explain" aria-live="polite"><div><strong class="cv-step"></strong><p class="cv-text"></p></div><div class="cv-formula"></div></div><div class="cv-controls"><button type="button" class="cv-play primary">▶ 播放</button><button type="button" class="cv-prev">上一步</button><button type="button" class="cv-next">下一步</button><input class="cv-range" type="range" min="0" max="2" step="1" value="0" aria-label="讲解步骤"><span class="cv-counter">1 / 3</span><label class="cv-speed-label">速度 <select class="cv-speed" aria-label="动画播放速度"><option value="0.75">慢速</option><option value="1" selected>正常</option><option value="1.5">快速</option></select></label><button type="button" class="cv-reset">重置</button></div></section>';
 }};
 const source=new URL('three.module.js',document.currentScript.src).href;
 let lib;
@@ -46,31 +46,55 @@ function sceneFor(T,key,scene){
  const root=new T.Group();scene.add(root);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.74,metalness:0});
  function box(w,h,d,c,x=0,y=h/2,z=0,parent=root){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);parent.add(o);return o}
- function sphere(r,c,x,y,z,parent=root){let o=new T.Mesh(new T.SphereGeometry(r,12,8),mat(c));o.position.set(x,y,z);parent.add(o);return o}
- function cyl(r,h,c,x,y,z,parent=root){let o=new T.Mesh(new T.CylinderGeometry(r,r,h,12),mat(c));o.position.set(x,y,z);parent.add(o);return o}
- function label(text,x,y,z,parent=root,size=1){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.font='600 60px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#30466b';ctx.fillText(text,256,64,500);const tx=new T.CanvasTexture(canvas);tx.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sprite.position.set(x,y,z);sprite.scale.set(3.2*size,.8*size,1);parent.add(sprite);return sprite}
+ function sphere(r,c,x,y,z,parent=root){let o=new T.Mesh(new T.SphereGeometry(r,18,12),mat(c));o.position.set(x,y,z);parent.add(o);return o}
+ function cyl(r,h,c,x,y,z,parent=root){let o=new T.Mesh(new T.CylinderGeometry(r,r,h,18),mat(c));o.position.set(x,y,z);parent.add(o);return o}
+ // Keep texture labels for offline rendering; the live classroom uses crisp HTML labels.
+ function label(text,x,y,z,parent=root,size=1){
+  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
+  const ctx=canvas.getContext('2d'),tx=new T.CanvasTexture(canvas);tx.colorSpace=T.SRGBColorSpace;
+  const sprite=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));
+  sprite.position.set(x,y,z);sprite.scale.set(3.2*size,.8*size,1);
+  sprite.userData.labelSize=size;
+  sprite.userData.setText=value=>{value=String(value);if(sprite.userData.labelText===value)return;sprite.userData.labelText=value;ctx.clearRect(0,0,768,192);ctx.font='600 88px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#20354a';ctx.fillText(value,384,96,744);tx.needsUpdate=true};
+  sprite.userData.setText(text);parent.add(sprite);return sprite;
+ }
  function group(x=0,z=0){let g=new T.Group();g.position.set(x,0,z);root.add(g);return g}
  function bar(x,z,w,c){return box(w,.34,.72,c,x,.17,z)}
- function car(c){let g=group();box(1.3,.35,.7,c,0,.43,0,g);box(.72,.38,.62,c,-.1,.77,0,g);box(.44,.22,.64,0xcce8f3,.04,.79,0,g);for(let x of [-.43,.43])for(let z of [-.35,.35]){let w=cyl(.19,.14,INK,x,.24,z,g);w.rotation.x=Math.PI/2}return g}
- function floor(){box(12,.10,6,0xe4edf5,0,-.12,0).renderOrder=-3}
+ function car(c){
+  const g=group();
+  box(1.46,.27,.77,c,0,.39,0,g);box(.85,.16,.71,c,.1,.58,0,g);box(.71,.31,.64,c,-.17,.78,0,g);
+  for(const z of [-.332,.332]){box(.24,.18,.028,0xb5dcea,.02,.79,z,g);box(.21,.18,.028,0xb5dcea,-.27,.79,z,g)}
+  box(.7,.08,.66,c,-.17,.96,0,g);box(.09,.12,.62,0xfff1b0,.75,.43,0,g);box(.06,.105,.55,0xe86b61,-.75,.43,0,g);
+  for(let x of [-.48,.48])for(let z of [-.36,.36]){let w=cyl(.205,.15,INK,x,.24,z,g);w.rotation.x=Math.PI/2;let hub=cyl(.105,.025,0xaebbc9,x,.24,z+Math.sign(z)*.085,g);hub.rotation.x=Math.PI/2}
+  return g;
+ }
+ function floor(){const o=box(12,.10,6,0xf6f9fb,0,-.12,0);o.renderOrder=-3;o.visible=false}
  floor();
  if(key==='meeting'||key==='chase'){
   const chase=key==='chase',a=car(BLUE),b=car(TEAL);if(!chase)b.rotation.y=Math.PI;
-  box(11,.06,1.65,0xb6c6d7,0,.0,0).renderOrder=-2;for(let x=-5;x<=5;x++)box(.48,.025,.045,0xffffff,x,.05,0).renderOrder=-1;
-  let la=label(chase?'快车 42':'甲车 40',-.45,1.45,-.25,a,.8),lb=label(chase?'慢车 30':'乙车 50',-.45,1.45,-.25,b,.8);
-  let distance=box(1,.10,.26,GOLD,0,.1,-1.35);label(chase?'同向行驶':'相向行驶',0,.6,2,root,1);
-  return p=>{let t=p/2;if(chase){a.position.x=mix(-4.7,3.7,t);b.position.x=mix(-2.3,3.7,t);a.position.z=-.43;b.position.z=.43}else{a.position.x=mix(-4.7,-.52,t);b.position.x=mix(4.7,-.52,t);a.position.z=-.43;b.position.z=.43}distance.position.x=(a.position.x+b.position.x)/2;distance.scale.x=Math.max(.035,Math.abs(a.position.x-b.position.x))};
+  box(11,.06,1.65,0xdce4ea,0,.0,0).renderOrder=-2;for(let x=-5;x<=5;x++)box(.48,.025,.045,0xffffff,x,.05,0).renderOrder=-1;
+  const la=label(chase?'快车 42 km/h':'甲车 40 km/h',-.45,1.42,-.25,a,.9),lb=label(chase?'慢车 30 km/h':'乙车 50 km/h',-.45,1.42,-.25,b,.9);
+  const distance=box(1,.09,.055,GOLD,0,.1,-1.48),leftTick=box(.055,.09,.35,GOLD,0,.1,-1.48),rightTick=box(.055,.09,.35,GOLD,0,.1,-1.48);
+  const gap=label('',0,.3,-2.0,root,.9);
+  const elapsed=label('',0,.3,1.75,root,.88);
+  return p=>{let t=p/2;if(chase){a.position.x=mix(-4.7,3.7,t);b.position.x=mix(-2.3,3.7,t);a.position.z=-.43;b.position.z=.43}else{a.position.x=mix(-4.7,-.52,t);b.position.x=mix(4.7,-.52,t);a.position.z=-.43;b.position.z=.43}
+   distance.position.x=(a.position.x+b.position.x)/2;distance.scale.x=Math.max(.015,Math.abs(a.position.x-b.position.x));leftTick.position.x=a.position.x;rightTick.position.x=b.position.x;gap.position.x=distance.position.x;
+   gap.userData.setText('相距 '+Math.max(0,Math.round((chase?24:180)*(1-t)))+' km');elapsed.userData.setText('经过 '+(Math.round(p*10)/10).toFixed(1)+' 小时');
+   la.position.x=-.45-.85*t;lb.position.x=chase?.45+.85*t:-.45-.85*t;
+  };
+
  }
  if(key==='chicken'||key==='adjust'){
-  const animals=[];for(let i=0;i<(key==='adjust'?10:15);i++){const g=group((i%5-2)*1.75,(Math.floor(i/5)-(key==='adjust'?.5:1))*1.58);let body=sphere(.32,BLUE,0,.51,0,g),head=sphere(.20,BLUE,.25,.78,0,g);let beak=box(.17,.1,.12,GOLD,.46,.75,0,g);let ears=[box(.11,.43,.13,TEAL,.18,1.12,-.1,g),box(.11,.43,.13,TEAL,.30,1.12,.1,g)];let legs=[];for(let x of [-.18,.18])for(let z of [-.14,.14])legs.push(cyl(.055,.3,INK,x,.19,z,g));animals.push({body,head,beak,ears,legs})}
-  return p=>animals.forEach((a,i)=>{const rabbit=i<Math.round(Math.max(0,p-1)*(key==='adjust'?4:6));a.body.material.color.setHex(rabbit?TEAL:BLUE);a.head.material.color.setHex(rabbit?TEAL:BLUE);a.beak.visible=!rabbit;a.ears.forEach(o=>o.visible=rabbit);a.legs.forEach((o,j)=>o.visible=rabbit||j<2)});
+  const animals=[];for(let i=0;i<(key==='adjust'?10:15);i++){const g=group((i%5-2)*1.75,(Math.floor(i/5)-(key==='adjust'?.5:1))*1.58);let body=sphere(.32,BLUE,0,.58,0,g),head=sphere(.20,BLUE,.25,.86,0,g);let beak=box(.17,.1,.12,GOLD,.46,.84,0,g);let ears=[box(.11,.43,.13,TEAL,.18,1.12,-.1,g),box(.11,.43,.13,TEAL,.30,1.12,.1,g)];let legs=[];for(let x of [-.25,.25])for(let z of [-.19,.19])legs.push(cyl(.065,.35,INK,x,.19,z,g));let count=label("2 条腿",0,.05,.67,g,.58);animals.push({body,head,beak,ears,legs,count})}
+  const tally=label('',0,.1,3.1,root,1.15);
+  return p=>{let rabbits=Math.round(Math.max(0,p-1)*(key==='adjust'?4:6));tally.userData.setText('鸡 '+(animals.length-rabbits)+' 只　｜　兔 '+rabbits+' 只');animals.forEach((a,i)=>{const rabbit=i<rabbits;a.body.material.color.setHex(rabbit?TEAL:BLUE);a.head.material.color.setHex(rabbit?TEAL:BLUE);a.beak.visible=!rabbit;a.ears.forEach(o=>o.visible=rabbit);a.legs.forEach((o,j)=>o.visible=rabbit||j===0||j===2);a.count.userData.setText(rabbit?"4 条腿":"2 条腿");a.count.visible=i===0||i===rabbits})};
  }
  if(key==='ratio'||key==='work'){
   const work=key==='work',n=work?12:8,tiles=[];for(let i=0;i<n;i++){const g=group(work?(i%6-2.5)*1.45:(i-3.5)*1.18,work?(Math.floor(i/6)-.5)*1.6:0);let o=box(.97,.42,1,PALE,0,.23,0,g);label(work?'1':'6',0,.85,0,g,.65);tiles.push({g,o})}
   return p=>tiles.forEach(({g,o},i)=>{if(work){let filled=i<Math.round(p<=1?p*3:3+(p-1)*9);o.material.color.setHex(filled?(i%3===2?TEAL:BLUE):PALE)}else{o.material.color.setHex(p<.5?PALE:i<3?BLUE:TEAL);g.position.x=(i-3.5)*1.18+(i<3?-1:1)*.35*Math.max(0,p-1)}});
  }
  if(key==='plant'){
-  const trees=[];box(10.2,.1,.8,0xc3d0de,0,.01,0).renderOrder=-2;for(let i=0;i<13;i++){let x=(i-6)*.82;box(.035,.1,.92,TEAL,x,.09,0).renderOrder=-1;const g=group(x,0);cyl(.07,.6,0x946c46,0,.36,0,g);sphere(.31,BLUE,0,.85,0,g);sphere(.23,0x80bfa9,0,1.05,0,g);trees.push(g)}label('12 个等长间隔',0,.65,1.6);
+  const trees=[];box(10.2,.1,.8,0xc3d0de,0,.01,0).renderOrder=-2;for(let i=0;i<13;i++){let x=(i-6)*.82;box(.035,.1,.92,TEAL,x,.09,0).renderOrder=-1;const g=group(x,0);cyl(.07,.6,0x946c46,0,.36,0,g);sphere(.28,0x288c64,0,.85,0,g);sphere(.22,0x3da878,-.15,1.04,0,g);sphere(.21,0x77bf81,.16,1.04,0,g);sphere(.18,0x3aa16a,0,1.23,0,g);trees.push(g)}label('0 米',-4.92,.2,1.12,root,.65);label('60 米',4.92,.2,1.12,root,.65);label('12 个等长间隔 · 每段 5 米',0,.2,1.85,root,1.1);
   return p=>trees.forEach((g,i)=>{g.visible=i<(p<=1?Math.round(p*12):12+Math.round(p-1));g.scale.setScalar(1)});
  }
  if(key==='balance'){
@@ -107,7 +131,7 @@ function sceneFor(T,key,scene){
  if(key==='classify'){
   const points=[],edges=[];for(let i=0;i<6;i++){let x=(i-2.5)*1.75;points.push(x);sphere(.13,BLUE,x,.2,1.25);label('ABCDEF'[i],x,.15,1.92,root,.68)}
   rod(points[0],1.25,points[5],1.25,PALE);
-  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){let g=group(),depth=(j-i)*.98;let curve=new T.QuadraticBezierCurve3(new T.Vector3(points[i],.17,1.25),new T.Vector3((points[i]+points[j])/2,.17,1.25-depth),new T.Vector3(points[j],.17,1.25));let mesh=new T.Mesh(new T.TubeGeometry(curve,24,.034,6,false),mat(i===0?BLUE:TEAL));g.add(mesh);edges.push({g,i,j})}
+  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){let g=group(),depth=(j-i)*.98;let curve=new T.QuadraticBezierCurve3(new T.Vector3(points[i],.17,1.25),new T.Vector3((points[i]+points[j])/2,.17,1.25-depth),new T.Vector3(points[j],.17,1.25));let mesh=new T.Mesh(new T.TubeGeometry(curve,48,.029,10,false),mat(i===0?BLUE:TEAL));g.add(mesh);edges.push({g,i,j})}
   return p=>edges.forEach((o,k)=>{o.g.visible=p<.1?false:p<=1?o.i===0&&o.j<=Math.ceil(p*5):o.i===0||k<5+Math.ceil((p-1)*10)});
  }
  if(key==='lines'){
@@ -135,7 +159,7 @@ function sceneFor(T,key,scene){
   let result=group();cyl(.4,.95,BLUE,0,.5,0,result);cyl(.21,.25,BLUE,0,1.1,0,result);label('200克',0,1.6,0,result,.8);return p=>{result.visible=p>=1.5;bottles.forEach(g=>g.visible=p<1.5);cups.forEach(({cup,row,j})=>{cup.visible=p<1.5;cup.material.color.setHex(p>.5&&row===1&&j>=3?GOLD:TEAL)})};
  }
  if(key==='decimal'||key==='simplify'){
-  const tiles=[];if(key==='decimal'){for(let j=0;j<100;j++){let x=(j%10-4.5)*.49,z=(Math.floor(j/10)-4.5)*.49;tiles.push(box(.45,.20,.45,j===0?BLUE:PALE,x,.1,z))}return p=>tiles.forEach((o,i)=>{o.material.color.setHex(i===0?BLUE:p>.5?TEAL:PALE)})}
+  const tiles=[];if(key==='decimal'){for(let j=0;j<100;j++){let x=(j%10-4.5)*.49,z=(Math.floor(j/10)-4.5)*.49;tiles.push(box(.40,.045,.40,j===0?BLUE:PALE,x,.025,z))}return p=>tiles.forEach((o,i)=>{o.material.color.setHex(i===0?BLUE:p>.5?TEAL:PALE)})}
   box(5.94,.20,5.94,BLUE,-.03,.1,-.03);let right=box(.06,.22,6,TEAL,2.97,.12,0),bottom=box(5.94,.22,.06,TEAL,-.03,.12,2.97);label('99 × 99',0,.8,0);return p=>{right.visible=bottom.visible=p>.5;};
  }
  if(key==='dog'||key==='cases'){
@@ -162,7 +186,7 @@ function canvasRenderer(T){
  ctx.clearRect(0,0,w,h);scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
  const faces=[],labels=[];
  scene.traverseVisible(o=>{
-  if(o.isSprite){let p=project(0,0,0,o.matrixWorld),scale=o.getWorldScale(new T.Vector3());labels.push({p,scale,image:o.material.map?.image});return}
+  if(o.isSprite){if(o.userData.htmlLabel)return;let p=project(0,0,0,o.matrixWorld),scale=o.getWorldScale(new T.Vector3());labels.push({p,scale,image:o.material.map?.image});return}
   if(!o.isMesh)return;
   const g=o.geometry, pos=g.attributes.position,normal=g.attributes.normal,idx=g.index,material=o.material;
   m.getNormalMatrix(o.matrixWorld);
@@ -179,25 +203,59 @@ function canvasRenderer(T){
   }
  });
  faces.sort((a,b)=>a.order-b.order||b.z-a.z);
- for(const f of faces){ctx.globalAlpha=f.opacity;ctx.fillStyle=f.color;ctx.strokeStyle=f.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(f.a[0],f.a[1]);ctx.lineTo(f.b[0],f.b[1]);ctx.lineTo(f.c[0],f.c[1]);ctx.closePath();ctx.fill();if(f.opacity===1)ctx.stroke()}
+ for(const f of faces){ctx.globalAlpha=f.opacity;ctx.fillStyle=f.color;ctx.strokeStyle=f.color;ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(f.a[0],f.a[1]);ctx.lineTo(f.b[0],f.b[1]);ctx.lineTo(f.c[0],f.c[1]);ctx.closePath();ctx.fill();if(f.opacity===1)ctx.stroke()}
  ctx.globalAlpha=1;const px=w/(camera.right-camera.left),py=h/(camera.top-camera.bottom);
  for(const l of labels){if(l.image)ctx.drawImage(l.image,l.p[0]-l.scale.x*px/2,l.p[1]-l.scale.y*py/2,l.scale.x*px,l.scale.y*py)}
  },dispose(){canvas.width=1;canvas.height=1},forceContextLoss(){}};
 }
+// Fit each model to its entire teaching sequence, not to a fixed floor slab.
+function fitScene(T,scene,camera,update){
+ const min=new T.Vector2(Infinity,Infinity),max=new T.Vector2(-Infinity,-Infinity),v=new T.Vector3(),scale=new T.Vector3();
+ camera.updateMatrixWorld(true);
+ function add(x,y){min.x=Math.min(min.x,x);max.x=Math.max(max.x,x);min.y=Math.min(min.y,y);max.y=Math.max(max.y,y)}
+ for(const p of [0,.25,.5,.75,1,1.25,1.5,1.75,2]){
+  update(p);scene.updateMatrixWorld(true);
+  scene.traverseVisible(o=>{
+   if(o.isSprite){o.getWorldPosition(v).applyMatrix4(camera.matrixWorldInverse);o.getWorldScale(scale);add(v.x-scale.x/2,v.y-scale.y/2);add(v.x+scale.x/2,v.y+scale.y/2);return}
+   if(!o.isMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;
+   for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){v.set(x,y,z).applyMatrix4(o.matrixWorld).applyMatrix4(camera.matrixWorldInverse);add(v.x,v.y)}
+  });
+ }
+ return Number.isFinite(min.x)?{x:(min.x+max.x)/2,y:(min.y+max.y)/2,w:Math.max(2,max.x-min.x),h:Math.max(1.5,max.y-min.y)}:{x:0,y:0,w:12,h:6};
+}
+function createLabelLayer(T,scene,camera,stage){
+ const layer=document.createElement('div');layer.className='cv-label-layer';layer.setAttribute('aria-hidden','true');stage.appendChild(layer);
+ const labels=[],v=new T.Vector3(),scale=new T.Vector3();
+ scene.traverse(o=>{if(!o.isSprite||!o.userData.labelText)return;const el=document.createElement('span');el.className='cv-model-label';layer.appendChild(el);o.userData.htmlLabel=true;o.material.visible=false;labels.push({o,el})});
+ const visible=o=>{for(let node=o;node;node=node.parent)if(!node.visible)return false;return true};
+ return ()=>{const w=stage.clientWidth,h=stage.clientHeight,placed=[];for(const {o,el} of labels){
+  if(!visible(o)){el.hidden=true;continue}el.hidden=false;
+  const text=o.userData.labelText; if(el.textContent!==text)el.textContent=text;
+  o.getWorldPosition(v).project(camera);o.getWorldScale(scale);
+  const font=Math.round(Math.max(w<480?10:12,Math.min(19,(w<480?14:18)*o.userData.labelSize)));
+  const width=Math.min(w-8,Math.max(font*1.3,[...text].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.57),0)*font+8)),height=font+7;
+  let x=Math.max(width/2+3,Math.min(w-width/2-3,(v.x+1)*w/2)),y=Math.max(height/2+2,Math.min(h-height/2-2,(1-v.y)*h/2));
+  const overlaps=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.h+b.h)/2;
+  const base=y;for(const offset of [0,-height-3,height+3,-2*height,2*height]){let candidate=base+offset;if(candidate-height/2<0||candidate+height/2>h)continue;if(!placed.some(b=>overlaps({x,y:candidate,w:width,h:height},b))){y=candidate;break}}
+  placed.push({x,y,w:width,h:height});el.style.left=x+'px';el.style.top=y+'px';el.style.fontSize=font+'px';
+ }};
+}
 function mount(card){
  const key=card.dataset.model,d=models[key],stage=card.querySelector('.course-visual-stage'),q=s=>card.querySelector(s);
- let step=0,position=0,playing=false,raf=0,timer=0,disposed=false,renderer,scene,camera,update,observer,last=0;
+ let step=0,position=0,playing=false,raf=0,timer=0,disposed=false,renderer,scene,camera,update,observer,drawLabels,transition=null,speed=1;
  function ui(){let s=d.steps[step];q('.cv-step').textContent=s[0];q('.cv-text').textContent=s[1];q('.cv-formula').textContent=s[2];q('.cv-range').value=step;q('.cv-counter').textContent=(step+1)+' / 3';q('.cv-prev').disabled=step===0;q('.cv-next').disabled=step===2;q('.cv-play').textContent=playing?'Ⅱ 暂停':'▶ 播放'}
- function draw(){if(!renderer)return;update(position);renderer.render(scene,camera)}
- function tick(now){if(disposed)return;if(!last)last=now;const dt=Math.min(60,now-last);last=now;const diff=step-position;position+=Math.sign(diff)*Math.min(Math.abs(diff),dt/650);draw();if(Math.abs(step-position)>.001)raf=requestAnimationFrame(tick);else{raf=0;last=0}}
- function set(n){step=Math.max(0,Math.min(2,n));ui();if(matchMedia('(prefers-reduced-motion: reduce)').matches){position=step;draw()}else if(!raf){last=0;raf=requestAnimationFrame(tick)}}
- function stop(){playing=false;clearInterval(timer);ui()}
- q('.cv-play').onclick=()=>{if(playing){stop();return}if(step===2){position=0;set(0)}playing=true;ui();timer=setInterval(()=>{set(step+1);if(step===2)stop()},2000)};
+ function draw(){if(!renderer)return;update(position);renderer.render(scene,camera);drawLabels?.()}
+ function tick(now){if(disposed||!transition)return;if(transition.start===null)transition.start=now;const t=Math.min(1,(now-transition.start)/transition.duration),e=t*t*(3-2*t);position=mix(transition.from,transition.to,e);draw();if(t<1){raf=requestAnimationFrame(tick)}else{transition=null;raf=0}}
+ function set(n){step=Math.max(0,Math.min(2,n));ui();cancelAnimationFrame(raf);raf=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches){transition=null;position=step;draw()}else{transition={from:position,to:step,start:null,duration:Math.max(220,1050*Math.abs(step-position)/speed)};raf=requestAnimationFrame(tick)}}
+ function stop(){playing=false;clearTimeout(timer);ui()}
+ function queue(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{if(step>=2){stop();return}set(step+1);queue()},3400/speed)}
+ q('.cv-play').onclick=()=>{if(playing){stop();return}if(step===2){position=0;set(0)}playing=true;ui();queue()};
+ q('.cv-speed').onchange=e=>{speed=Number(e.target.value)||1;if(playing)queue()};
  q('.cv-prev').onclick=()=>{stop();set(step-1)};q('.cv-next').onclick=()=>{stop();set(step+1)};q('.cv-reset').onclick=()=>{stop();set(0)};q('.cv-range').oninput=e=>{stop();set(Number(e.target.value))};ui();
- load().then(T=>{if(disposed||!card.isConnected)return;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch{renderer=canvasRenderer(T)}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor?.(0x000000,0);scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0x92a6bc,2.4));let light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-3,9,6);scene.add(light);camera=new T.OrthographicCamera(-7,7,4,-4,.1,100);camera.position.set(0,11,13);camera.lookAt(0,0,0);update=sceneFor(T,key,scene);stage.appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');stage.dataset.ready='true';
- function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;let half=Math.max(3.15,6.6*h/w);camera.left=-half*w/h;camera.right=half*w/h;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw()}observer=new ResizeObserver(resize);observer.observe(stage);position=step;resize();
+ load().then(T=>{if(disposed||!card.isConnected)return;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch{renderer=canvasRenderer(T)}renderer.setPixelRatio(Math.min(devicePixelRatio||1,renderer.isWebGLRenderer?2.5:2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor?.(0x000000,0);scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0xa3b4c4,2.4));let light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-3,9,6);scene.add(light);camera=new T.OrthographicCamera(-7,7,4,-4,.1,100);const flat=['classify','lines','decimal','simplify','trapezoid','square','ratio','concrete'].includes(key);const animal=key==='chicken'||key==='adjust';camera.position.set(0,flat?17:animal?15:11,flat?6:animal?8:13);camera.lookAt(0,0,0);update=sceneFor(T,key,scene);const fit=fitScene(T,scene,camera,update);stage.appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');drawLabels=createLabelLayer(T,scene,camera,stage);
+ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const aspect=w/h,half=Math.max((fit.h+.66)/2,(fit.w+.82)/(2*aspect));camera.left=fit.x-half*aspect;camera.right=fit.x+half*aspect;camera.top=fit.y+half;camera.bottom=fit.y-half;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw()}observer=new ResizeObserver(resize);observer.observe(stage);position=step;resize();stage.dataset.ready='true';
  }).catch(()=>{if(!disposed)q('.cv-status').textContent='当前设备暂无法显示三维模型。仍可使用下方步骤学习。'});
- return ()=>{disposed=true;clearInterval(timer);cancelAnimationFrame(raf);observer?.disconnect();scene?.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});renderer?.dispose();renderer?.forceContextLoss()};
+ return ()=>{disposed=true;clearTimeout(timer);cancelAnimationFrame(raf);observer?.disconnect();scene?.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});renderer?.dispose();renderer?.forceContextLoss()};
 }
 const active=new Map();function sync(){for(const [card,dispose] of active)if(!card.isConnected){dispose();active.delete(card)}document.querySelectorAll('.course-visual[data-model]').forEach(c=>{if(!active.has(c))active.set(c,mount(c))})}
 new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true});sync();
