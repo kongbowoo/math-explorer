@@ -12,5 +12,6 @@ assert.ok(html.includes('const transferBank='), 'Missing transfer exercise datas
 assert.ok(html.includes('function whiteboardHome()'), 'Missing whiteboard');
 assert.ok(html.includes('function animationHome()'), 'Missing animated visual lessons');
 assert.ok(html.includes('function renderAnimation()'), 'Missing animation renderer');
+assert.ok(html.includes('function toggleAnim()'), 'Missing animation autoplay controls');
 assert.ok(html.includes('const animationLessons='), 'Missing animation lesson data');
 console.log('Math Explorer smoke checks passed; inline JavaScript parses successfully.');
