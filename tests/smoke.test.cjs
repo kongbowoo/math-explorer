@@ -82,3 +82,26 @@ for(const t of curriculum.topics){
 }
 assert.equal(curriculum.topics.filter(t=>visual[t.app?'appMap':'methodMap'][t.i]).length,51);
 console.log('Unified curriculum: 6 stages, 15 units, 51 unique topics and variants; all lesson templates render.');
+
+// Production model assets, baked fallback and cumulative whiteboard.
+assert.ok(html.includes('course-studio.js'));
+assert.ok(html.includes('course-board.js'));
+assert.ok(js.includes('cv-finish'));
+assert.ok(js.includes('studio?.add'));
+const studioNames=['car-blue','chicken','rabbit','tree','bottle','wood-crate','paper-crate','train'];
+for(const n of studioNames){
+ const bytes=fs.readFileSync('assets/studio/'+n+'.glb');
+ assert.equal(bytes.toString('ascii',0,4),'glTF');
+ assert.equal(bytes.readUInt32LE(4),2);
+ assert.equal(bytes.readUInt32LE(8),bytes.length);
+ const json=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+ assert.ok(json.meshes.length>0);
+ assert.ok(json.materials.length>0);
+ assert.ok(json.buffers.length===1);
+}
+for(const name of [...studioNames,'car-green','bottle-green','bottle-gold']){
+ const bytes=fs.readFileSync('assets/studio/'+name+'.webp');
+ assert.equal(bytes.toString('ascii',0,4),'RIFF');
+ assert.equal(bytes.toString('ascii',8,12),'WEBP');
+}
+console.log('8 validated GLB models, 11 baked sprite assets and cumulative board controls.');
