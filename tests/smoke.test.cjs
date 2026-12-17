@@ -41,5 +41,5 @@ assert.equal(visual.methodMap[5],'balance');
 assert.equal(visual.methodMap[12],'triangle');
 assert.ok(js.includes('new T.WebGLRenderer'));
 assert.ok(css.includes('.course-visual-stage'));
-assert.ok(html.includes('src="course-visual.js"'));
+assert.ok(/src="course-visual\.js(?:\?[^"]+)?"/.test(html));
 console.log('12 embedded visual models and course mappings validated.');
