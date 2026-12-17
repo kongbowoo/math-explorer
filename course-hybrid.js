@@ -80,7 +80,7 @@ function graph(p,key){const k=Math.max(0,Math.min(2,p)),step=k<.55?0:k<1.55?1:2;
  // Flat mathematical diagrams: proportional lengths, discrete objects, and explicit quantities.
  case 'meeting':case 'chase':case 'cases':case 'dog':{
   const chase=key==='chase',cases=key==='cases',dog=key==='dog',total=chase?24:cases?400:dog?2000:180,va=chase?42:cases?38:dog?60:40,vb=chase?30:cases?42:dog?40:50;
-  const time=cases?(k<=1?k*5:5+(k-1)):dog?k*10:k;
+  const time=cases?(k<=1?k*4:4+2*(k-1)):dog?k*10:k;
   const aa=va*time,bb=chase?total+vb*time:total-vb*time;
   const extent=chase?90:total,scale=560/extent,x=120,ax=x+aa*scale,bx=x+bb*scale;
   const dist=Math.abs(bb-aa),fmt=n=>String(Math.round(n*10)/10),unit=dog?'米':'千米',tm=dog?'分钟':'小时';
@@ -91,7 +91,7 @@ function graph(p,key){const k=Math.max(0,Math.min(2,p)),step=k<.55?0:k<1.55?1:2;
   a+=arrow(ax,Math.min(746,ax+40),112,B)+arrow(bx,Math.max(46,Math.min(746,bx+(chase?40:-40))),181,G);
   if(dist>1)a+=brace(Math.min(ax,bx),Math.max(ax,bx),246,'相距 '+fmt(dist)+' '+unit);else a+=val((ax+bx)/2,277,chase?'追上':'相遇');
   if(dog){let at=0,dir=1,t=0;for(let i=0;i<80&&t<time;i++){let dt=Math.abs((dir===1?total-vb*t:va*t)-at)/(dir===1?120+vb:120+va);let d=Math.min(dt,time-t);at+=dir*120*d;t+=d;dir*=-1;if(dt<1e-6)break}a+=circle(x+at*scale,146,8,Y)+label(400,35,'狗累计跑 '+fmt(time*120)+' 米');}
-  else a+=val(400,35,'经过 '+fmt(time)+' '+tm)+(cases&&step===2?label(400,60,'相遇前4小时也相距80千米'):'');
+  else a+=val(400,35,'经过 '+fmt(time)+' '+tm)+(cases&&step===2?label(400,60,'两个答案：4小时或6小时'):'');
   return a;
  }
  case 'train':{
