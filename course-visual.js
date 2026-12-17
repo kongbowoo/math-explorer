@@ -105,10 +105,10 @@ function sceneFor(T,key,scene){
   return p=>{b.visible=p>.3;b.position.x=mix(4.8,1.35,Math.min(1,p));a.position.x=-1.35};
  }
  if(key==='classify'){
-  const points=[],edges=[];for(let i=0;i<6;i++){let x=(i-2.5)*1.75;points.push(x);sphere(.13,BLUE,x,.2,1.25);label('ABCDEF'[i],x,.6,1.7,root,.55)}
+  const points=[],edges=[];for(let i=0;i<6;i++){let x=(i-2.5)*1.75;points.push(x);sphere(.13,BLUE,x,.2,1.25);label('ABCDEF'[i],x,.15,1.92,root,.68)}
   rod(points[0],1.25,points[5],1.25,PALE);
-  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){let g=group(),z=1.25-(j-i)*.52;rod(points[i],1.25,points[i],z,i===0?BLUE:TEAL,g);rod(points[i],z,points[j],z,i===0?BLUE:TEAL,g);rod(points[j],z,points[j],1.25,i===0?BLUE:TEAL,g);edges.push({g,i,j})}
-  return p=>edges.forEach((o,k)=>{o.g.visible=p<.25?false:p<1.5?o.i===0:k<15});
+  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){let g=group(),depth=(j-i)*.98;let curve=new T.QuadraticBezierCurve3(new T.Vector3(points[i],.17,1.25),new T.Vector3((points[i]+points[j])/2,.17,1.25-depth),new T.Vector3(points[j],.17,1.25));let mesh=new T.Mesh(new T.TubeGeometry(curve,24,.034,6,false),mat(i===0?BLUE:TEAL));g.add(mesh);edges.push({g,i,j})}
+  return p=>edges.forEach((o,k)=>{o.g.visible=p<.1?false:p<=1?o.i===0&&o.j<=Math.ceil(p*5):o.i===0||k<5+Math.ceil((p-1)*10)});
  }
  if(key==='lines'){
   box(8,.08,4.3,0xe3edfa,0,.04,0).renderOrder=-2;for(let x of [-4,4])rod(x,-2.15,x,2.15,BLUE);for(let z of [-2.15,2.15])rod(-4,z,4,z,BLUE);
