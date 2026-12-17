@@ -26,7 +26,7 @@ const models={
  decimal:{title:'移动小数点等于扩大100倍',legend:['原数的一份','增加的99份'],steps:[['观察原数','两位小数去掉小数点，新数是原数的100倍。','原数 × 100'],['看100等份','原数占1份，增加值53.46占其余99份。','100 − 1 = 99'],['求出一份的大小','将增加值除以99，即得到原数。','53.46 ÷ 99 = 0.54']]},
  ages:{title:'年龄差保持不变',legend:['8岁的人','14岁的人','两人增加的年龄'],steps:[['画出两人当前年龄','今年分别8岁、14岁，总和22。','8 + 14 = 22'],['同时增长','两人每过一年都增加1岁，年龄差始终6岁。','40 − 22 = 18'],['总和达到40','两人共增加18岁，每人增长9岁。','18 ÷ 2 = 9 年']]},
  dog:{title:'整体考虑狗的奔跑时间',legend:['人甲 · 60米/分','人乙 · 40米/分'],steps:[['两人相向出发','两人相距2000米，狗速120米/分。','2000 米'],['观察往返过程','狗在两人之间不断往返，但总是在跑。','60 + 40 = 100 米/分'],['相遇时停止','两人20分钟相遇，狗也跑20分钟。','2000 ÷ 100 × 120 = 2400 米']]},
- cases:{title:'相遇前与相遇后的距离',legend:['甲车 · 38千米/时','乙车 · 42千米/时'],steps:[['两车相向出发','初始距离400千米，速度和80千米/小时。','400 千米'],['先相遇再经过','5小时相遇，之后继续按原方向行驶。','400 ÷ 80 = 5'],['再次相距80千米','相遇后再走1小时，两车相距80千米。','(400 + 80) ÷ 80 = 6 小时']]},
+ cases:{title:'相遇前与相遇后的距离',legend:['甲车 · 38千米/时','乙车 · 42千米/时'],steps:[['两车相向出发','初始距离400千米，速度和80千米/小时。','400 千米'],['相遇前相距80千米','两车共走320千米，此时尚未相遇。','(400 − 80) ÷ 80 = 4 小时'],['相遇后相距80千米','5小时相遇，继续行驶1小时后再次相距80千米，因此有两个答案。','(400 + 80) ÷ 80 = 6 小时；答案：4或6小时']]},
  adjust:{title:'逐一替换，直到满足条件',legend:['鸡 · 2条腿','兔 · 4条腿'],steps:[['假设10只都是鸡','先得到20条腿。','10 × 2 = 20'],['每换一只多2条腿','实际28条腿，需要增加8条腿。','28 − 20 = 8'],['调整到4只兔','换4只兔恰好多8条腿。','8 ÷ 2 = 4 只兔']]},
  simplify:{title:'补齐100×100的正方形',legend:['99×99正方形','补上的199个单位'],steps:[['观察原式','把99×99看作一个正方形。','99 × 99'],['补齐一行和一列','补上100格和99格，共199格。','100 + 99 = 199'],['得到完整正方形','新正方形边长为100。','100 × 100 = 10000']]},
  letters:{title:'用字母表示相等的数量',legend:['原有数量','变化后相同量'],steps:[['设变化后每人x本','原来四人分别有x+2、x−2、x÷2、2x本。','总数 = 45'],['合并未知量','常数+2与−2抵消，剩下4.5x。','4.5x = 45'],['求出x并检验','原来为12、8、5、20本，变化后都为10本。','x = 10 本']]},
@@ -190,7 +190,7 @@ function sceneFor(T,key,scene,studio){
  if(key==='dog'||key==='cases'){
   let a=key==='cases'?car(BLUE):group(),b=key==='cases'?car(TEAL):group();if(key==='cases')b.rotation.y=Math.PI;else{for(let [g,c] of [[a,BLUE],[b,TEAL]]){cyl(.19,.7,c,0,.4,0,g);sphere(.23,c,0,.9,0,g)}}
   box(11,.06,1.3,0xc4d1df,0,0,0).renderOrder=-2;let dog=group();if(key==='dog'){box(.5,.3,.3,GOLD,0,.35,0,dog);sphere(.16,GOLD,.3,.49,0,dog);for(let x of [-.16,.16])for(let z of [-.12,.12])cyl(.045,.24,GOLD,x,.12,z,dog)}else dog.visible=false;
-  return p=>{let t=key==='cases'?(p<=1?p*5:5+p-1):p*10;let factor=key==='cases'?9/400:9/2000;a.position.x=-4.5+t*(key==='cases'?38:60)*factor;b.position.x=4.5-t*(key==='cases'?42:40)*factor;a.position.z=-.45;b.position.z=.45;if(key==='dog'){let at=0,direction=1,time=0;for(let k=0;k<100&&time<t;k++){let target=direction===1?2000-40*time:60*time,dt=Math.abs(target-at)/(direction===1?160:180);let elapsed=Math.min(dt,t-time);at+=direction*120*elapsed;time+=elapsed;direction*=-1;if(dt<1e-6)break}dog.position.x=-4.5+at*factor;dog.position.z=1.1}};
+  return p=>{let t=key==='cases'?(p<=1?p*4:4+2*(p-1)):p*10;let factor=key==='cases'?9/400:9/2000;a.position.x=-4.5+t*(key==='cases'?38:60)*factor;b.position.x=4.5-t*(key==='cases'?42:40)*factor;a.position.z=-.45;b.position.z=.45;if(key==='dog'){let at=0,direction=1,time=0;for(let k=0;k<100&&time<t;k++){let target=direction===1?2000-40*time:60*time,dt=Math.abs(target-at)/(direction===1?160:180);let elapsed=Math.min(dt,t-time);at+=direction*120*elapsed;time+=elapsed;direction*=-1;if(dt<1e-6)break}dog.position.x=-4.5+at*factor;dog.position.z=1.1}};
  }
  if(key==='borrow'){
   let empties=[];for(let i=0;i<11;i++){let g=group((i%6-2.5)*1.2,(Math.floor(i/6)-.5)*1.6);bottle(i===10?TEAL:BLUE,0,0,0,g,.74);empties.push(g)}
