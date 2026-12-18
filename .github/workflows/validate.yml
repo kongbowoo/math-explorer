@@ -16,3 +16,17 @@ jobs:
           node-version: 22
       - name: Parse application and check core features
         run: node tests/smoke.test.cjs
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Render and audit all 51 diagrams at every teaching step
+        run: node tests/visual-audit.test.cjs
+      - name: Upload visual audit contact sheets and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: math-explorer-visual-audit
+          path: visual-audit/
+          if-no-files-found: ignore
+          retention-days: 14
