@@ -75,12 +75,45 @@ const server = http.createServer((req, res) => {
       snapshots.push({ step:step+1, diagrams:rows.length, file:'step-' + (step+1) + '.png' });
     }
 
+    const mobilePage = await browser.newPage({ viewport:{width:390,height:844}, deviceScaleFactor:1 });
+    await mobilePage.route('https://cdn.jsdelivr.net/**', route => route.abort());
+    await mobilePage.goto('http://127.0.0.1:' + server.address().port, { waitUntil:'domcontentloaded' });
+    await mobilePage.waitForFunction(() => window.MathHybrid);
+    const mobile = await mobilePage.evaluate(keys => {
+      const holder=document.createElement('div');
+      holder.className='course-visual-stage cv-vector-stage';
+      holder.style.cssText='position:fixed;left:0;top:0;width:390px;height:234px;overflow:hidden';
+      document.body.appendChild(holder);
+      let minScreenFont=Infinity, overlaps=[];
+      for(const key of keys){
+        holder.innerHTML=window.MathHybrid.svg(key,2);
+        const nodes=[...holder.querySelectorAll('text')], boxes=[];
+        for(const node of nodes){
+          const style=getComputedStyle(node), matrix=node.getScreenCTM();
+          const size=parseFloat(style.fontSize)*Math.abs(matrix?.a||1);
+          minScreenFont=Math.min(minScreenFont,size);
+          const r=node.getBoundingClientRect();
+          boxes.push({text:node.textContent,x:r.x,y:r.y,w:r.width,h:r.height});
+        }
+        for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+          const a=boxes[i],b=boxes[j],w=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+          if(w>2&&h>2&&w*h>Math.max(4,Math.min(a.w*a.h,b.w*b.h)*.12))overlaps.push({key,a:a.text,b:b.text});
+        }
+      }
+      holder.remove();
+      return {minScreenFont:Number(minScreenFont.toFixed(2)),overlaps};
+    },keys);
+    report.mobile={viewportWidth:390,minRenderedFontPx:mobile.minScreenFont,textOverlap:mobile.overlaps};
+    await mobilePage.close();
+
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ ...report, snapshots }, null, 2));
     assert.equal(report.invalidSvg.length, 0, 'Some course diagrams are empty or invalid');
     assert.equal(report.textOverflow.length, 0, 'Text is clipped by the 800×300 SVG viewBox; inspect visual-audit/report.json');
+    assert.ok(report.mobile.minRenderedFontPx >= 11.5, 'Mobile SVG labels are too small; inspect visual-audit/report.json');
+    assert.equal(report.mobile.textOverlap.length, 0, 'Mobile SVG labels overlap; inspect visual-audit/report.json');
     console.log('VISUAL AUDIT SUMMARY', JSON.stringify({
       diagrams:report.diagrams, renderedStates:report.diagrams*3,
-      textOverflow:report.textOverflow.length, textOverlapCandidates:report.textOverlap.length,
+      textOverflow:report.textOverflow.length, textOverlapCandidates:report.textOverlap.length, mobileMinFontPx:report.mobile.minRenderedFontPx, mobileTextOverlaps:report.mobile.textOverlap.length,
       screenshots:snapshots.map(x=>x.file)
     }));
   } finally {
