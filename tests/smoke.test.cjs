@@ -51,6 +51,10 @@ assert.ok(html.includes('katex@0.16.22'));
 const hybrid=context.window.MathHybrid;
 for(const key of hybrid.exact){for(const step of [0,1,2]){const svg=hybrid.svg(key,step);assert.ok(svg.startsWith('<svg'));assert.ok(svg.includes('</svg>'));assert.ok(svg.length>250,key+' empty');assert.ok(!/NaN|undefined|Infinity/.test(svg),key+' invalid')}}
 assert.equal(hybrid.exact.size,51);
+assert.ok(hybrid.svg('assume',1).includes('实际56分'), 'Assumption method must compare assumed and actual scores before correcting answers');
+assert.ok(hybrid.svg('assume',2).includes('17道正确，3道错误'), 'Assumption method final state must show the verified answer');
+assert.ok(hybrid.svg('cases',1).includes('相距 80 千米'), 'Travel case must show the pre-meeting 80 km state');
+assert.ok(hybrid.svg('cases',2).includes('两个答案：4小时或6小时'), 'Travel case must explain both valid times');
 for (const key of Object.keys(visual.models)) assert.ok(hybrid.exact.has(key), key+' missing default 2D diagram');
 assert.equal(visual.spatial.size,10);
 for (const key of visual.spatial) assert.ok(visual.card(key).includes('cv-view-3d'));
