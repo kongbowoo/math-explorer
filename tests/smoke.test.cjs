@@ -255,3 +255,7 @@ for (const [path, size] of [['assets/icons/favicon-32.png',32],['assets/icons/ap
 }
 assert.equal(fs.readFileSync('favicon.ico').readUInt16LE(2),1);
 console.log('Branding and bookmark metadata checks passed.');
+
+require('./whiteboard.test.cjs');
+assert.ok(html.includes('src="course-whiteboard.js?'));
+assert.ok(html.includes('href="course-whiteboard.css?'));

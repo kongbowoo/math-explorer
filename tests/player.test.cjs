@@ -21,6 +21,21 @@ try{
  await $('.cv-play').click();await page.evaluate(()=>currLesson('a0'));await page.waitForSelector('.course-visual-stage[data-ready=true]',{timeout:20000});assert.equal(await page.evaluate(()=>voiceLog.at(-1)),'cancel');
  await $('.cv-finish').click();assert.equal(await $('.course-visual-stage').getAttribute('data-mode'),'2d');await $('.cv-view-3d').click();await page.waitForSelector('.course-visual-stage[data-mode=3d][data-ready=true]',{timeout:20000});await $('.cv-view-2d').click();assert.equal(await $('.course-visual-stage').getAttribute('data-mode'),'2d');assert.equal(await $('.cv-board-row:not([hidden])').count(),3);await $('.course-visual').screenshot({path:'/tmp/math-player-desktop.png'});
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>currLesson('a3'));await $('.cv-finish').click();await $('.course-visual').screenshot({path:'/tmp/math-player-mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // Whiteboard: real mouse strokes, auto-straightening, saved work, and mobile layout.
+ await page.setViewportSize({width:1440,height:1000});
+ await page.getByRole('button',{name:'讲题白板',exact:true}).click();
+ assert.equal(await $('#boardLesson option').count(),51);
+ assert.equal(await $('[data-wb-tool=smart]').getAttribute('aria-pressed'),'true');
+ const canvas=$('#mathCanvas');await canvas.scrollIntoViewIfNeeded();const box=await canvas.boundingBox();
+ await page.mouse.move(box.x+30,box.y+60);await page.mouse.down();await page.mouse.move(box.x+110,box.y+63,{steps:8});await page.mouse.move(box.x+190,box.y+58,{steps:8});await page.mouse.up();
+ assert.match(await $('#wbHint').innerText(),/已自动拉直/);
+ await $('#wbUndo').click();assert.ok(await $('#wbRedo').isEnabled());await $('#wbRedo').click();assert.ok(await $('#wbUndo').isEnabled());
+ await $('[data-wb-tool=curve]').click();assert.equal(await $('[data-wb-tool=curve]').getAttribute('aria-pressed'),'true');
+ await $('#boardExplain').fill('先求速度和，再用路程除以速度和。');await $('#wbSave').click();
+ assert.match(await $('#boardStatus').innerText(),/作品已保存/);assert.equal(await $('#boardGallery img').count(),1);
+ await page.reload();await page.getByRole('button',{name:'讲题白板',exact:true}).click();assert.equal(await $('#boardGallery img').count(),1);
+ await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await $('.wb-shell').screenshot({path:'/tmp/math-whiteboard-mobile.png'});
  assert.deepEqual(errors,[]);console.log('PASS: voice toggle, localized speech, pause/resume, speed, equation narration, finish/reset/next, navigation cancellation, vector and 3D, mobile layout.');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
