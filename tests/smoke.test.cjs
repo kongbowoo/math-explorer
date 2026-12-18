@@ -75,7 +75,7 @@ const dataset = name => JSON.parse(html.match(new RegExp('const '+name+'=(\\[\\[
 const methods=dataset('lessons'), apps=dataset('applications');
 const elem=()=>({innerHTML:'',value:'',querySelector:()=>elem(),querySelectorAll:()=>[],setAttribute(){},classList:{remove(){},toggle(){}}});
 const header=elem(),main=elem();
-const c={window:{MathVisual:visual,scrollTo(){}},document:{querySelector:()=>header},main,lessons:methods,applications:apps,stopAnim(){},stopTeaching(){},history:[],appLog:[],teaching:[],localStorage:{getItem(){return '{}'},setItem(){}},methodVisual:()=>'',applicationVisual:()=>'',rubric:['a','b','c','d','e'],prompts:Array(19).fill('why'),FormData:class{}};
+const c={window:{MathVisual:visual,MathChallenge:require('../course-challenge.js'),scrollTo(){}},document:{querySelector:()=>header},main,lessons:methods,applications:apps,stopAnim(){},stopTeaching(){},history:[],appLog:[],teaching:[],localStorage:{getItem(){return '{}'},setItem(){}},methodVisual:()=>'',applicationVisual:()=>'',rubric:['a','b','c','d','e'],prompts:Array(19).fill('why'),FormData:class{}};
 vm.runInNewContext(fs.readFileSync('course-ui.js','utf8'),c);
 const curriculum=c.window.OlympiadCurriculum;
 assert.doesNotMatch(header.innerHTML, /data-nav="teach"|onclick="teachHome\(\)"/);
@@ -202,3 +202,33 @@ for(const key of hybrid.exact)for(let i=0;i<=40;i++){
  assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
 }
 console.log('Checked 121 answers, 51 guided explanations and 2091 SVG samples.');
+c.window.exam();
+assert.match(main.innerHTML,/开启数学探险之旅/);
+assert.equal((main.innerHTML.match(/class="game-node /g)||[]).length,16);
+assert.match(main.innerHTML,/完成前一关解锁/);
+assert.ok(curriculum.game.unlocked(0));
+assert.ok(!curriculum.game.unlocked(1));
+c.window.challengeStart(0);
+assert.match(main.innerHTML,/id="challenge-form"/);
+assert.match(main.innerHTML,/第 1 \/ 2 题/);
+const run=curriculum.game.state.runs[0];
+curriculum.game.submit(0,curriculum.game.bank[run.ids[0]][1]);
+c.window.challengeStart(0);
+assert.match(main.innerHTML,/答对了！/);
+c.window.challengeNext(0);
+assert.match(main.innerHTML,/第 2 \/ 2 题/);
+curriculum.game.submit(0,curriculum.game.bank[run.ids[1]][1]);
+c.window.challengeNext(0);
+assert.match(main.innerHTML,/闯关成功！/);
+assert.ok(curriculum.game.unlocked(1));
+c.window.exam();
+assert.match(main.innerHTML,/Lv. 2/);
+assert.match(main.innerHTML,/已通关/);
+c.window.wrong();
+assert.match(main.innerHTML,/闯关错题/);
+c.window.report();
+assert.match(main.innerHTML,/奥数闯关成绩/);
+console.log('Game map, question resume, next answer, result, unlock, wrong book and report templates passed.');
+
+
+require('./challenge.test.cjs');
