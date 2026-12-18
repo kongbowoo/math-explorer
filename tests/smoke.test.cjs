@@ -4,7 +4,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length, 1, 'Expected one inline application script');
 new Function(scripts[0][1]);
-for (const label of ['知识课堂', '综合考核', '错题本', '学习报告', '小小数学老师', '虚拟学生', '讲题白板']) {
+for (const label of ['知识课堂', '奥数闯关', '错题本', '学习报告', '小小数学老师', '虚拟学生', '讲题白板']) {
   assert.ok(html.includes(label), 'Missing feature: ' + label);
 }
 assert.ok(html.includes('const lessons='), 'Missing lesson dataset');
@@ -78,6 +78,8 @@ const header=elem(),main=elem();
 const c={window:{MathVisual:visual,MathChallenge:require('../course-challenge.js'),scrollTo(){}},document:{querySelector:()=>header},main,lessons:methods,applications:apps,stopAnim(){},stopTeaching(){},history:[],appLog:[],teaching:[],localStorage:{getItem(){return '{}'},setItem(){}},methodVisual:()=>'',applicationVisual:()=>'',rubric:['a','b','c','d','e'],prompts:Array(19).fill('why'),FormData:class{}};
 vm.runInNewContext(fs.readFileSync('course-ui.js','utf8'),c);
 const curriculum=c.window.OlympiadCurriculum;
+assert.ok(header.innerHTML.includes('onclick="exam()">奥数闯关</button>'));
+assert.ok(!header.innerHTML.includes('>综合考核</button>'));
 assert.doesNotMatch(header.innerHTML, /data-nav="teach"|onclick="teachHome\(\)"/);
 assert.doesNotMatch(html.match(/<nav>[\s\S]*?<\/nav>/)[0], /onclick="(?:teachHome|studentHome)\(\)"/);
 assert.equal(c.window.teachHome,c.window.home);
