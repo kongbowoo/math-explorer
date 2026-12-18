@@ -234,3 +234,24 @@ console.log('Game map, question resume, next answer, result, unlock, wrong book 
 
 
 require('./challenge.test.cjs');
+
+// Keep favicon, bookmarked title, mobile homescreen and in-page branding consistent.
+assert.ok(html.includes('<title>数学思维探索馆 · 奥数学习与闯关</title>'));
+const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+assert.equal(manifest.theme_color, '#164C43');
+assert.ok(html.includes('name="theme-color" content="'+manifest.theme_color+'"'));
+assert.equal(manifest.scope,'./');
+assert.equal(manifest.start_url,'./');
+assert.ok(fs.readFileSync('course-ui.js','utf8').includes('class="brand-mark" src="favicon.svg?'));
+for (const path of ['favicon.svg','favicon.ico','assets/icons/favicon-32.png','assets/icons/apple-touch-icon.png','manifest.webmanifest']) {
+  assert.ok(html.includes('href="'+path+'?'), 'Missing head link: '+path);
+  assert.ok(fs.statSync(path).size > 0);
+}
+for (const [path, size] of [['assets/icons/favicon-32.png',32],['assets/icons/apple-touch-icon.png',180], ...manifest.icons.map(icon=>[icon.src,parseInt(icon.sizes)])]) {
+  const png = fs.readFileSync(path);
+  assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16),size);
+  assert.equal(png.readUInt32BE(20),size);
+}
+assert.equal(fs.readFileSync('favicon.ico').readUInt16LE(2),1);
+console.log('Branding and bookmark metadata checks passed.');

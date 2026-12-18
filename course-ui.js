@@ -151,7 +151,7 @@ const visual=t=>Boolean(window.MathVisual?.[t.app?'appMap':'methodMap']?.[t.i]);
 const badge=t=>'<span class="curr-status '+(state(t)==='已达标'?'done':state(t)==='待巩固'?'retry':'')+'">'+state(t)+'</span>';
 const progress=(n,total)=>'<div class="progress-track" role="progressbar" aria-label="达标课数" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'"><span style="width:'+100*n/total+'%"></span></div>';
 const header=document.querySelector('header');
-header.innerHTML='<div class="topbar"><button type="button" class="brand" onclick="home()" aria-label="数学思维探索馆首页"><span class="brand-mark" aria-hidden="true">∑</span><span><strong>数学思维探索馆</strong><small>Math Explorer</small></span></button><button class="mobile-menu" type="button" aria-expanded="false" aria-controls="main-nav">菜单 ☰</button><nav id="main-nav" aria-label="主导航"><button data-nav="curriculum" onclick="home()">奥数学习体系</button><button data-nav="exam" onclick="exam()">奥数闯关</button><button data-nav="whiteboard" onclick="whiteboardHome()">讲题白板</button><button data-nav="wrong" onclick="wrong()">错题本</button><button data-nav="report" onclick="report()">学习报告</button></nav></div>';
+header.innerHTML='<div class="topbar"><button type="button" class="brand" onclick="home()" aria-label="数学思维探索馆首页"><img class="brand-mark" src="favicon.svg?v=20261218-10" alt="" width="43" height="43" aria-hidden="true"><span><strong>数学思维探索馆</strong><small>Math Explorer</small></span></button><button class="mobile-menu" type="button" aria-expanded="false" aria-controls="main-nav">菜单 ☰</button><nav id="main-nav" aria-label="主导航"><button data-nav="curriculum" onclick="home()">奥数学习体系</button><button data-nav="exam" onclick="exam()">奥数闯关</button><button data-nav="whiteboard" onclick="whiteboardHome()">讲题白板</button><button data-nav="wrong" onclick="wrong()">错题本</button><button data-nav="report" onclick="report()">学习报告</button></nav></div>';
 const menu=header.querySelector('.mobile-menu'),nav=header.querySelector('nav');
 menu.onclick=()=>{let open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)};
 function activate(key){stopAnim();stopTeaching();nav.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});menu.setAttribute('aria-expanded','false');nav.classList.remove('open');window.scrollTo(0,0)}
@@ -237,4 +237,3 @@ function gameReviewCard(id,answer,index){
 window.OlympiadCurriculum={stages,units,topics,variants,state,game};
 catalog();
 })();
-
