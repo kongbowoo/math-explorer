@@ -139,8 +139,8 @@ function graph(p,key){const k=Math.max(0,Math.min(2,p)),step=k<.55?0:k<1.55?1:2;
   a=row(3,57,440)+row(5,142,600);if(step>0)a+=brace(462,582,206,'多2杯 = 160克');return a+val(400,30,step===0?'同一个空瓶，水量不同':step===1?'每杯水 = 80克':'空瓶 = 200克')+(step===2?label(400,270,'440 - 3 × 80 = 200'):'');
  }
  case 'assume':{
-  const wrong=Math.round(Math.max(0,k-1)*3);for(let i=0;i<20;i++){let x=180+i%10*46,y=74+Math.floor(i/10)*66,c=i>=20-wrong?Y:B;a+=rect(x,y,40,55,c,5)+tx(x+20,y+33,i>=20-wrong?'−4':'+4','text-anchor="middle" fill="'+(c===Y?I:'#fff')+'" class="svg-cell"')}
-  return a+val(400,35,'当前 '+(80-8*wrong)+' 分')+label(400,244,step===0?'20道全对':step===1?'一道改错，少8分；目标56分':'17道正确，3道错误');
+  const wrong=step===2?3:0;for(let i=0;i<20;i++){let x=180+i%10*46,y=74+Math.floor(i/10)*66,marked=step>0&&i>=17,c=marked?Y:B;a+=rect(x,y,40,55,c,5)+tx(x+20,y+33,marked?(step===2?'−4':'？'):'+4','text-anchor="middle" fill="'+(c===Y?I:'#fff')+'" class="svg-cell"')}
+  return a+val(400,35,step===0?'假设20题全对：80分':step===1?'实际56分，比假设少24分':'核对得分：56分')+label(400,244,step===0?'每题答对加4分':step===1?'每改错1题少8分，24 ÷ 8 = 3题':'17道正确，3道错误');
  }
  case 'ages':{const x=130,w=23,inc=9*Math.max(0,k-1);let aa=8+inc,bb=14+inc;return label(85,91,'甲')+label(85,181,'乙')+rect(x,60,8*w,53,B)+rect(x+8*w,60,inc*w,53,Y)+rect(x,150,14*w,53,G)+rect(x+14*w,150,inc*w,53,Y)+label(x+aa*w/2,51,Math.round(aa)+'岁')+label(x+bb*w/2,141,Math.round(bb)+'岁')+brace(x+aa*w,x+bb*w,222,'始终相差6岁')+val(400,285,step===0?'当前年龄和22岁':step===1?'两人还需共增加18岁':'9年后：17岁和23岁');}
  case 'letters':{
