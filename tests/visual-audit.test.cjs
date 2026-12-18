@@ -24,6 +24,7 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+    const sheetPage = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
     await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
     await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.MathHybrid && window.MathVisual);
@@ -33,7 +34,7 @@ const server = http.createServer((req, res) => {
 
     const report = { diagrams: keys.length, statesPerDiagram: 3, textOverflow: [], textOverlap: [], invalidSvg: [] };
     const snapshots = [];
-    for ( (const step of [0, 1, 2]) {
+    for (const step of [0, 1, 2]) {
       const rows = await page.evaluate(({ keys, step }) => {
         const holder = document.createElement('div');
         holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:300px;overflow:hidden';
@@ -69,8 +70,8 @@ const server = http.createServer((req, res) => {
       }
 
       const html = '<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:18px;background:#eef2f6;font:14px system-ui,"Microsoft YaHei",sans-serif;color:#203247}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:white;border:1px solid #dbe4ec;border-radius:10px;padding:8px;break-inside:avoid}.head{font-weight:700;padding:3px 5px 7px}.card svg{display:block;width:100%;height:auto;aspect-ratio:8/3}</style><h1>数学思维探索馆 · 第'+(step+1)+'步图解总览</h1><div class="grid">'+rows.map(r=>'<section class="card"><div class="head">'+r.key+'</div>'+r.svg+'</section>').join('')+'</div>';
-      await page.setContent(html, { waitUntil: 'load' });
-      await page.screenshot({ path:path.join(output, 'step-' + (step+1) + '.png'), fullPage:true });
+      await sheetPage.setContent(html, { waitUntil: 'load' });
+      await sheetPage.screenshot({ path:path.join(output, 'step-' + (step+1) + '.png'), fullPage:true });
       snapshots.push({ step:step+1, diagrams:rows.length, file:'step-' + (step+1) + '.png' });
     }
 
