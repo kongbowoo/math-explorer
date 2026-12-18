@@ -78,6 +78,10 @@ const header=elem(),main=elem();
 const c={window:{MathVisual:visual,scrollTo(){}},document:{querySelector:()=>header},main,lessons:methods,applications:apps,stopAnim(){},stopTeaching(){},history:[],appLog:[],teaching:[],localStorage:{getItem(){return '{}'},setItem(){}},methodVisual:()=>'',applicationVisual:()=>'',rubric:['a','b','c','d','e'],prompts:Array(19).fill('why'),FormData:class{}};
 vm.runInNewContext(fs.readFileSync('course-ui.js','utf8'),c);
 const curriculum=c.window.OlympiadCurriculum;
+assert.doesNotMatch(header.innerHTML, /data-nav="teach"|onclick="teachHome\(\)"/);
+assert.doesNotMatch(html.match(/<nav>[\s\S]*?<\/nav>/)[0], /onclick="(?:teachHome|studentHome)\(\)"/);
+assert.equal(c.window.teachHome,c.window.home);
+assert.equal(c.window.studentHome,c.window.home);
 assert.equal(curriculum.stages.length,6);
 assert.equal(curriculum.units.length,15);
 assert.equal(curriculum.topics.length,51);
@@ -92,6 +96,8 @@ for(const t of curriculum.topics){
   c.window.currLesson(t.id);
   assert.ok(main.innerHTML.includes('独立变式练习'));
   assert.ok(main.innerHTML.includes('家长评价'));
+  assert.ok(main.innerHTML.includes('id="explain"'));
+  assert.ok(main.innerHTML.includes('小小数学老师'));
   assert.equal(curriculum.state(t),'学习中');
 }
 assert.equal(curriculum.topics.filter(t=>visual[t.app?'appMap':'methodMap'][t.i]).length,51);
