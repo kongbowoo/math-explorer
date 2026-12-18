@@ -78,20 +78,21 @@ const server = http.createServer((req, res) => {
     const mobilePage = await browser.newPage({ viewport:{width:390,height:844}, deviceScaleFactor:1 });
     await mobilePage.route('https://cdn.jsdelivr.net/**', route => route.abort());
     await mobilePage.goto('http://127.0.0.1:' + server.address().port, { waitUntil:'domcontentloaded' });
-    await mobilePage.waitForFunction(() => window.MathHybrid);
+    await mobilePage.waitForFunction(() => window.MathHybrid && [...document.styleSheets].some(sheet => sheet.href && sheet.href.includes('course-visual.css')));
+    await mobilePage.evaluate(() => document.fonts.ready);
     const mobile = await mobilePage.evaluate(keys => {
       const holder=document.createElement('div');
       holder.className='course-visual-stage cv-vector-stage';
       holder.style.cssText='position:fixed;left:0;top:0;width:390px;height:234px;overflow:hidden';
       document.body.appendChild(holder);
-      let minScreenFont=Infinity, overlaps=[];
+      let minScreenFont=Infinity, minFontSample=null, overlaps=[];
       for(const key of keys){
         holder.innerHTML=window.MathHybrid.svg(key,2);
         const nodes=[...holder.querySelectorAll('text')], boxes=[];
         for(const node of nodes){
           const style=getComputedStyle(node), matrix=node.getScreenCTM();
           const size=parseFloat(style.fontSize)*Math.abs(matrix?.a||1);
-          minScreenFont=Math.min(minScreenFont,size);
+          if(size<minScreenFont){minScreenFont=size;minFontSample={key,text:node.textContent,cssFontSize:style.fontSize,scale:Number(Math.abs(matrix?.a||1).toFixed(3))};}
           const r=node.getBoundingClientRect();
           boxes.push({text:node.textContent,x:r.x,y:r.y,w:r.width,h:r.height});
         }
@@ -101,9 +102,9 @@ const server = http.createServer((req, res) => {
         }
       }
       holder.remove();
-      return {minScreenFont:Number(minScreenFont.toFixed(2)),overlaps};
+      return {minScreenFont:Number(minScreenFont.toFixed(2)),minFontSample,overlaps};
     },keys);
-    report.mobile={viewportWidth:390,minRenderedFontPx:mobile.minScreenFont,textOverlap:mobile.overlaps};
+    report.mobile={viewportWidth:390,minRenderedFontPx:mobile.minScreenFont,minFontSample:mobile.minFontSample,textOverlap:mobile.overlaps};
     await mobilePage.close();
 
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ ...report, snapshots }, null, 2));
