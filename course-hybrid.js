@@ -55,9 +55,9 @@ function graph(p,key){const k=Math.max(0,Math.min(2,p)),step=k<.55?0:k<1.55?1:2;
  case 'proportion':return units(9,k,4,'6','男生4份　｜　女生5份','女生 6 × 5 = 30 人');
  case 'unitprice':return units(7,k,4,'8','4本32元　｜　求7本','7本共56元');
  case 'scaleup':return units(4,k,1,'45','每段3小时','12小时共180件');
- case 'minimum':{for(let i=0;i<5;i++){let x=105+i*120,c=i<4?B:step===2?G:P;a+=rect(x,85,108,83,c,12)+tx(x+54,119,'第'+(i+1)+'辆','text-anchor="middle" fill="'+(c===P?I:'#fff')+'" class="svg-cell"')+tx(x+54,149,i<4?'40人':step===2?'20人':'?','text-anchor="middle" fill="'+(c===P?I:'#fff')+'" class="svg-value"')}return a+val(400,45,'180人 · 每辆最多40人')+label(400,225,step===2?'最后20人也需一辆车，共5辆':'4辆最多容纳160人')}
+ case 'minimum':{for(let i=0;i<5;i++){let x=105+i*120,c=i<4?B:step===2?G:P;a+=rect(x,85,108,83,c,12)+tx(x+54,112,'第'+(i+1)+'辆','text-anchor="middle" fill="'+(c===P?I:'#fff')+'" class="svg-cell"')+tx(x+54,149,i<4?'40人':step===2?'20人':'?','text-anchor="middle" fill="'+(c===P?I:'#fff')+'" class="svg-value"')}return a+val(400,45,'180人 · 每辆最多40人')+label(400,225,step===2?'最后20人也需一辆车，共5辆':'4辆最多容纳160人')}
  case 'regroup':{let cols=step===0?12:16,rows=96/cols;const d=17,x=(800-cols*d)/2,y=55;for(let i=0;i<96;i++)a+=circle(x+(i%cols+.5)*d,y+Math.floor(i/cols)*d,5,i%cols===0?B:G);return a+val(400,32,cols+' 人 × '+rows+' 行')+label(400,230,'总人数始终为96人')}
- case 'surplus':return label(400,40,'同一批书')+rect(130,70,420,42,B)+rect(550,70,60,42,Y)+label(350,61,'每人5本')+label(580,61,'余4')+rect(130,155,480,42,G)+rect(610,155,120,42,Y)+label(370,146,'每人7本')+label(670,146,'缺8')+brace(550,730,218,'分配差 12 本')+(k>1.5?val(400,280,'每人差2本，6人'):'');
+ case 'surplus':return label(400,28,'同一批书')+rect(130,70,420,42,B)+rect(550,70,60,42,Y)+label(350,61,'每人5本')+label(580,61,'余4')+rect(130,155,480,42,G)+rect(610,155,120,42,Y)+label(370,146,'每人7本')+label(670,146,'缺8')+brace(550,730,218,'分配差 12 本')+(k>1.5?val(400,280,'每人差2本，6人'):'');
  case 'grass':{const scale=7;return label(90,92,'6天')+label(90,180,'9天')+rect(140,64,36*scale,45,B)+rect(140+36*scale,64,24*scale,45,G)+rect(140,152,36*scale,45,B)+rect(140+36*scale,152,36*scale,45,G)+label(350,55,'60份')+label(392,143,'72份')+brace(140+60*scale,140+72*scale,214,'12份')+(k>1.5?val(400,273,'原有36份 ÷ 每日净3份 = 12天'):'')}
  case 'weekday':{let names=['一','二','三','四','五','六','日'];a=names.map((s,i)=>{let x=120+i*80,c=i===0?B:(i<=2&&step===2?G:P);return circle(x,132,29,c)+tx(x,140,'周'+s,'text-anchor="middle" fill="'+(c===P?I:'#fff')+'" class="svg-cell"')}).join('');return a+val(400,60,step===0?'七天后回到同一星期':step===1?'14个完整周期 + 2天':'星期一 → 星期三')+label(400,214,'100天 = 98天 + 2天')}
  case 'boat':return label(100,91,'顺水')+rect(165,60,400,45,B)+rect(565,60,80,45,G)+label(100,177,'逆水')+rect(165,146,320,45,B)+brace(485,645,215,'差8千米/时')+label(405,49,'24 千米/时')+label(325,135,'16 千米/时')+(k>1.5?val(400,280,'静水速度20，水速4'):'');
@@ -91,7 +91,7 @@ function graph(p,key){const k=Math.max(0,Math.min(2,p)),step=k<.55?0:k<1.55?1:2;
   a+=arrow(ax,Math.min(746,ax+40),112,B)+arrow(bx,Math.max(46,Math.min(746,bx+(chase?40:-40))),181,G);
   if(dist>1)a+=brace(Math.min(ax,bx),Math.max(ax,bx),246,'相距 '+fmt(dist)+' '+unit);else a+=val((ax+bx)/2,277,chase?'追上':'相遇');
   if(dog){let at=0,dir=1,t=0;for(let i=0;i<80&&t<time;i++){let dt=Math.abs((dir===1?total-vb*t:va*t)-at)/(dir===1?120+vb:120+va);let d=Math.min(dt,time-t);at+=dir*120*d;t+=d;dir*=-1;if(dt<1e-6)break}a+=circle(x+at*scale,146,8,Y)+label(400,35,'狗累计跑 '+fmt(time*120)+' 米');}
-  else a+=val(400,35,'经过 '+fmt(time)+' '+tm)+(cases&&step===2?label(400,60,'两个答案：4小时或6小时'):'');
+  else a+=val(400,35,cases&&step===2?'两个答案：4小时或6小时':'经过 '+fmt(time)+' '+tm);
   return a;
  }
  case 'train':{
