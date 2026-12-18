@@ -70,5 +70,5 @@
 .cv-view-toggle button{margin:0!important;padding:6px 10px!important;min-height:32px!important;border:0!important;border-radius:6px!important;font-size:12px!important;background:transparent!important;color:#536579!important;white-space:nowrap;box-shadow:none!important}
 .cv-view-toggle button[aria-pressed="true"]{background:#fff!important;color:#226a61!important;font-weight:700;box-shadow:0 1px 4px #172c4520!important}
 .course-visual-stage.cv-vector-stage{background:#fbfcfd;background-image:none;height:clamp(220px,34vw,350px)}
-@media(max-width:650px){.course-visual-header{flex-wrap:wrap;gap:9px}.course-visual-header h3{font-size:17px}.course-visual-stage.cv-vector-stage{height:clamp(180px,48vw,260px)}}
-@media(max-width:650px){.cv-svg .svg-label{font-size:23px}.cv-svg .svg-value{font-size:26px}.cv-svg .svg-cell{font-size:20px}}
+@media(max-width:650px){.course-visual-header{flex-wrap:wrap;gap:9px}.course-visual-header h3{font-size:17px}.course-visual-stage.cv-vector-stage{height:clamp(210px,60vw,300px)}}
+@media(max-width:650px){.cv-svg text{font-size:25px}.cv-svg .svg-label{font-size:26px}.cv-svg .svg-value{font-size:30px}.cv-svg .svg-cell{font-size:25px}}
