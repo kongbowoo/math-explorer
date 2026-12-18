@@ -60,7 +60,7 @@ assert.equal(hybrid.exact.size,51);
 assert.ok(hybrid.svg('assume',1).includes('实际56分'), 'Assumption method must compare assumed and actual scores before correcting answers');
 assert.ok(hybrid.svg('assume',2).includes('17道正确，3道错误'), 'Assumption method final state must show the verified answer');
 assert.ok(hybrid.svg('cases',1).includes('相距 80 千米'), 'Travel case must show the pre-meeting 80 km state');
-assert.ok(hybrid.svg('cases',2).includes('两个答案：4小时或6小时'), 'Travel case must explain both valid times');
+assert.ok(hybrid.svg('cases',2).includes('第二次相距 80 千米 · 答案 6 小时'), 'Only the second time answers this question');
 for (const key of Object.keys(visual.models)) assert.ok(hybrid.exact.has(key), key+' missing default 2D diagram');
 assert.equal(visual.spatial.size,8);
 for (const key of visual.spatial) assert.ok(visual.card(key).includes('cv-view-3d'));
@@ -119,3 +119,80 @@ for(const name of [...studioNames,'car-green','bottle-green','bottle-gold']){
  assert.equal(bytes.toString('ascii',8,12),'WEBP');
 }
 console.log('8 validated GLB models, 11 baked sprite assets and cumulative board controls.');
+
+// Independent arithmetic checks in source order. Each row is a worked
+// example, a new practice question and (for method lessons) a transfer.
+function remainder(length,a,b){
+ let best=length;
+ for(let i=0;i*a<=length;i++)best=Math.min(best,(length-i*a)%b);
+ return best;
+}
+function triangleSide(p,side){
+ assert.ok(side*2<=p-2*side);
+ return (p-side)/2;
+}
+function pasture(n,d,m,e,target){
+ const growth=(m*e-n*d)/(e-d);
+ return (n-growth)*d/(target-growth);
+}
+const rounded=x=>Math.round(x*100)/100;
+const M=[
+ [6*5/2,8*7/2,7*6/2],
+ [1+5*6/2,1+6*7/2,1+6*7/2],
+ [1/(1/6-1/10),8*(2+1),1/(1/4-1/6)],
+ [remainder(374,36,24),remainder(257,18,30),remainder(250,24,36)],
+ [(50+55+51+52)/4,(45+49+50+52)/4,(20+24+18+26)/4],
+ [300/(2*2+6),420/(3*2+4),250/(3*2+4)],
+ [2*(10-6/3),2*(12-8/2),2*(12-6/2)],
+ [200-1,64-1,64-1],
+ [440-3*(600-440)/2,350-2*(590-350)/3,300-2*(540-300)/3],
+ [(56+20*4)/8,(51+15*3)/8,(36+10*2)/7],
+ [53.46/99,72.27/99,24.75/99],
+ [(40-8-14)/2,(44-9-15)/2,(42-9-15)/2],
+ [triangleSide(24,6),triangleSide(30,5),triangleSide(30,6)],
+ [2000/(60+40)*120,1200/(40+60)*90,1800/(40+50)*100],
+ [(400+80)/(38+42),(360+90)/(40+50),(300-100)/(40+60)],
+ [(28-10*2)/2,(34-12*2)/2,(34-12*2)/2],
+ [99**2+199,49**2+99,49**2+99],
+ [45/(1+1+.5+2),54/(1+1+.5+2),30/2+3],
+ [10+10/2,8+8/2,8+8/2]
+];
+const A=[
+ [180/(40+50),240/(50+70)],[24/(42-30),36/(48-36)],
+ [(42-15*2)/2,(56-20*2)/2],[(80+16)/2,(96+18)/2],
+ [30*.2/.15-30,40*.3/.2-40],[20*.9/.75-20,30*.8/.6-30],
+ [48*3/8,72*4/9],[21*5/3,24*7/4],
+ [1/(1/6+1/12),1/(1/8+1/12)],[60/5+1,80/5+1],
+ [(4+8)/(7-5),(6+10)/(6-4)],[pasture(10,6,8,9,7),pasture(12,4,10,6,9)],
+ [(36-3*8)/2,(42-3*12)/2],[100%7+1,(25+1)%7+1],
+ [32*7/4,54*9/6],[12*8/16,15*8/12],[60/5,90/5],[27/3,44/4],
+ [45*12/3,60*14/4],[(24+16)/2,(30+18)/2],[(400+200)/20,(420+180)/15],
+ [rounded(90/5.5),rounded(120/5.5)],[24*5/4,18*7/3],
+ [(100-80)*100/80,(156-120)*100/120],[2000*.02,3000*.03*2],
+ [8**2-6**2,9**2-7**2],[9*(1+9)/6,9*(2+10)/6],[12+1,8+1],
+ [2*(1+2+3),2*(1+2+3+4)],[6*8/2,9*12/3],
+ [Math.ceil(180/40),Math.ceil(275/45)],[2*60/(4+8),2*84/(5+9)]
+];
+const transfers=dataset('transferBank');
+assert.equal(transfers.length,M.length);
+assert.equal(M.length,methods.length);
+assert.equal(A.length,apps.length);
+for(const t of curriculum.topics){
+ const computed=(t.app?A:M)[t.i];
+ const given=[t.l[3],t.variant[1]];
+ if(!t.app)given.push(transfers[t.i][1]);
+ given.forEach((n,j)=>assert.ok(Math.abs(n-computed[j])<1e-8,t.id+' answer '+j));
+ c.window.currLesson(t.id);
+ assert.match(main.innerHTML,/先读图/);
+ assert.match(main.innerHTML,/讲完再看 · 虚拟学生的追问/);
+ assert.equal(main.innerHTML.split(t.variant[0]).length,3);
+}
+assert.ok(!JSON.stringify(visual.models.cases).includes('两个答案'));
+assert.match(hybrid.svg('cases',1.5),/相遇/);
+assert.doesNotMatch(hybrid.svg('train',1.99),/完全过桥/);
+assert.match(hybrid.svg('train',2),/600 米 · 完全过桥/);
+for(const key of hybrid.exact)for(let i=0;i<=40;i++){
+ const svg=hybrid.svg(key,i/20);
+ assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
+}
+console.log('Checked 121 answers, 51 guided explanations and 2091 SVG samples.');

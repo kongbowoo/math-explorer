@@ -23,26 +23,86 @@ const stages=[
 ['几何与代数建模','从图形条件和数量关系提炼未知量与等量式。',[
  ['几何条件与等量方程','读懂隐藏条件，用字母表示未知量并列式。','m12 m17 a31']]]
 ];
+// Each pair connects the worked diagram to an independent question on the variant.
+const coaching={
+m0:['弧线连接哪两个端点？按左端点从左往右数，为什么每组少一条？','交换两个端点会多出一条线段吗？怎样检查有没有漏数？'],
+m1:['数一数，新直线被交点分成几段？每段会增加几块？','画第六条直线时，怎样让它增加的区域最多？'],
+m2:['整条代表两班总人数。只给大班分时，为什么可以用苹果总数除以10？','把小班人数画成一份，两个班一共有几份？糖的总数变了吗？'],
+m3:['每一段都能分成几个12厘米？末端的零头还能用吗？','为什么不可能剩得更少？请说出一种能实际截出来的方案。'],
+m4:['哪些柱子超过平均线？把多出的部分移给谁？','把每次成绩与平均分比较，多出的分数和缺少的分数相等吗？'],
+m5:['一个木箱占几个纸箱的位置？换完后鞋的总数有没有变？','木板全部换成纸后，怎样用纸的单价算回总价？'],
+m6:['两条线段同时缩短相同长度，哪一段差保持不变？','剩下的煤相差几份？为什么最后要把两处烧掉的煤相加？'],
+m7:['每划掉一名选手，对应几场比赛？最后谁没被划掉？','轮空会淘汰队伍吗？怎样用冠军数核对总场数？'],
+m8:['上下两排对齐，遮住相同部分，重量差来自哪里？','用另一次称量的数据，怎样验证你求出的空瓶重量？'],
+m9:['把一个加分格换成扣分格，总分减少多少？','为什么错一题会同时失去原来的得分并被扣分？请验算总分。'],
+m10:['把新数看成100格，扣掉原数的一格，增加了几格？','把你的答案去掉小数点，再减去原数，增加量对吗？'],
+m11:['两条年龄条每年各长多少？年龄和与年龄差各怎样变化？','把经过的年数分别加给两个人，年龄和是多少？'],
+m12:['两条短边拉直刚好等于第三边，还能围成三角形吗？','如果5厘米是腰，第三边会多长？这能围成三角形吗？'],
+m13:['狗来回跑时，两人的间距怎样变化？谁决定停止的时刻？','狗折返次数会改变奔跑时间吗？怎样检查时间和路程的单位？'],
+m14:['两车的前后位置何时交换？同样的间距出现了几次？','怎样从两车的位置判断是第二次？相遇前后各隔多久达到同一间距？'],
+m15:['每换一只，动物总数和腿数分别怎样变化？','用你算出的鸡数和兔数，能同时验出动物总数和腿数吗？'],
+m16:['补齐正方形时，拐角那一格算在哪一条边里？','把99拆成哪两条边，能把边长49的正方形补成边长50的正方形？'],
+m17:['从相同的长度倒推，哪两人要用乘法或除法还原？','把相同的钱数倒推成四人的原数，加起来符合题意吗？'],
+m18:['用空瓶换饮料，喝完又得到什么？最后拿什么还给别人？','逐次说出兑换后的空瓶数。怎样证明已经还清，而且不能再换？'],
+a0:['一小时后，两车走过的两段合起来有多长？','两车分别行驶多远？把两段相加能回到原来的距离吗？'],
+a1:['同向的两个箭头中，哪一段用来缩短差距？','追上时后车比前车多走多远？和初始距离一致吗？'],
+a2:['比较鸡和兔下面的短线，替换一只会增加几条腿？','如果先假设全是兔，腿数要怎样调整？'],
+a3:['遮住较长线段多出来的部分，剩下的是哪两份？','怎样从较大数求出较小数，再同时验证和与差？'],
+a4:['加水前后，表示糖的部分高度为什么没变？','这次换成了盐水。怎样用盐的质量验证新浓度？'],
+a5:['加入纯糖后，哪一种颜色表示的量不变？','为什么用水的质量求新总量？再用糖的质量验算一次。'],
+a6:['把两组方格合起来，总数对应多少份？','较小数对应几份？怎样验证两数相加及两数之比？'],
+a7:['把两排左端对齐，多出来的格子表示什么？','已知的差对应几份？你求的是一份还是较大的数？'],
+a8:['哪几格是两人一天合做的？几组能铺满整项工程？','为什么可以把每天完成的工作量相加？怎样检查合做天数？'],
+a9:['指一个间隔，再指它两头的树。最右端还缺什么？','去掉一端的树后，树的数量和间隔数有什么关系？'],
+a10:['沿虚线看，余下的和缺少的分别在虚线哪一边？','用人数分别按两种方案倒算，书的总数是否相同？'],
+a11:['比较两排，原有草量相同，多吃的草是从哪里来的？','每天实际减少几份原有的草？怎样核对消耗量和生长量？'],
+a12:['同时增加相同岁数后，父子相差的部分相当于孩子的几份？','请把年数加回父子现在的年龄，再检查倍数。'],
+a13:['从星期一向后走七步，回到哪里？起点算第几步？','从星期二开始，完整的星期可以跳过几次？剩下几步？'],
+a14:['哪几格对应已知的总价？单独一格表示什么？','从9本书的总价怎样算回6本书的价钱？'],
+a15:['每一行变长后，行数为什么变少？所有点的总数变了吗？','把点阵换成每人每天的工作量，人数减少，天数怎样变？'],
+a16:['哪一格代表鸡？鸭占几格？总数对应几格？','你算出的鸡数和鸭数既满足倍数关系，又满足总数吗？'],
+a17:['把两根绳子左端对齐，差的部分有几段短绳长？','为什么用倍数减一？把短绳长度代回去验证。'],
+a18:['每格表示几小时的产量？相同时间能画成一样大的格子需要什么条件？','14小时不是4小时的整数倍，可以先求哪一个量？'],
+a19:['顺水比静水多一段，逆水比静水少一段。两段合起来代表什么？','水流速度是多少？怎样分别还原顺水和逆水速度？'],
+a20:['车头刚到桥尾时，车尾在哪里？还需要前进多远？','计时从哪一刻开始，到哪一刻结束？用速度乘时间验算。'],
+a21:['两根指针都在移动，每分钟缩小的角度是哪两个量的差？','4点整相差多少度？为什么最后一步才四舍五入？'],
+a22:['哪几份对应男生人数？女生占几份？','把男生和女生人数同时除以每份人数，得到的比对吗？'],
+a23:['在售价条上指一指成本和利润，哪段作为比较基准？','为什么除以成本？用成本和利润率怎样算回售价？'],
+a24:['本金和一年利息分别是哪一条？利息占本金的几分之几？','按单利计算，第二年的计息本金是多少？'],
+a25:['沿四条边各数一次，哪些点会重复出现？','先数上下两行，再数左右两列的中间部分，结果相同吗？'],
+a26:['只把三行相加，每个格子被用了几次？','把一行的和乘以行数，能得到2到10的总和吗？'],
+a27:['让每个月份先放一个人，再来一人会怎样？','能举出取8个球还没有同色的例子吗？再取一个呢？'],
+a28:['从一个顶点出发，沿哪两条边会用到这个数？','换成正方形后每个顶点被算几次？交换两个数会改变总和吗？'],
+a29:['沿两排刻度找，起点之后哪一对标记最先对齐？','列出两个周期的前几个倍数，怎样证明没有更早的共同时间？'],
+a30:['看最后一辆车，剩下的人为什么不能舍去？','如果少派一辆车，座位够吗？还差几个？'],
+a31:['把两个完全一样的梯形拼起来，底、高和面积分别怎样变化？','把求出的高代回梯形面积公式，单位和数值都对吗？']
+};
+// Practice and exam share the same variant, including its answer unit.
+const variantUnits={
+ m:['条','部分','颗','厘米','分','元','吨','场','克','道','','年','厘米','米','小时','只','','元','瓶'],
+ a:['小时','小时','只','','千克','千克','','','天','棵','人','天','年','','元','天','只','米','千米','千米/小时','秒','分钟','人','%','元','个','','个','','秒','辆','厘米']
+};
+const answerUnit=t=>variantUnits[t.app?'a':'m'][t.i];
 const variants={
 m0:['一条直线上有8个不同的点，用任意两点作线段，一共有多少条不同线段？',28,'按左端点分类：7＋6＋5＋4＋3＋2＋1＝28。'],
 m1:['平面上6条直线最多能把平面分成多少部分？',22,'无平行线且任意三条不共点；从1块开始，每条新增直线依次增加1、2、3、4、5、6块，共22块。'],
 m2:['两个班合分一批糖，每人得8颗。大班人数是小班的2倍。如果这批糖只给小班，每人得多少颗？',24,'设小班1份，大班2份，总人数3份；同一批糖只分给1份人数，每人8×3＝24颗。'],
-m3:['一根257厘米的管子只截成18厘米或30厘米两种整段，最少剩多少厘米？',5,'18和30均为6的倍数，257除以6余5；252可截成14段18厘米，故最少余5厘米。'],
+m3:['一根257厘米的管子只截成18厘米或30厘米两种整段，最少剩多少厘米？',5,'18和30均为6的倍数，257除以6余5；252可截成9段18厘米和3段30厘米，故最少余5厘米。'],
 m4:['四次测验成绩为45、49、50、52分，平均多少分？',49,'总分196，196÷4＝49。也可把各项向49调整，总量不变。'],
 m5:['1块木板可换2张纸，3块木板和4张纸合起来值420元。每张纸值多少元？',42,'3块木板等价于6张纸，合计10张纸，420÷10＝42元。'],
 m6:['甲有20吨煤，乙有12吨。两处每天烧掉同样多的煤，若甲剩下的是乙的3倍，两处一共烧掉多少吨？',16,'差始终是8吨，乙剩8÷(3－1)＝4吨，两处各烧8吨，共16吨。'],
 m7:['64支队伍参加单败淘汰赛，最后产生1个冠军，不计轮空，需要比赛多少场？',63,'每场淘汰一支，共需淘汰64－1＝63支。'],
-m8:['1个瓶子加2杯同样多的水重350克，加5杯水重590克。空瓶重多少克？',190,'3杯水重240克，每杯80克；350－160＝190克。'],
+m8:['1个瓶子加2杯同样多的水重350克，同一空瓶改装5杯同样多的水共重590克。空瓶重多少克？',190,'3杯水重240克，每杯80克；350－160＝190克。'],
 m9:['15道题全部作答，答对得5分，答错扣3分，共得51分。答对几题？',12,'假设全对得75分，差24分，每错1题少8分，因此错3题、对12题。'],
 m10:['一个小于1的两位小数，去掉小数点后数值增加72.27，原数是多少？',.73,'去掉小数点相当于乘100，增加99倍；72.27÷99＝0.73。'],
 m11:['两人今年分别9岁和15岁，几年后年龄和为44岁？',10,'年龄和每年增2岁；(44－24)÷2＝10年。'],
 m12:['一个等腰三角形周长30厘米，其中一边长5厘米，腰长多少厘米？',12.5,'5若为腰，则另一边20，5＋5小于20，不成三角形。因此5为底，腰长(30－5)÷2＝12.5。'],
 m13:['相距1200米的两人以每分钟40米和60米相向走。一只狗同时从一人处出发，以每分钟90米在两人之间来回跑，直到相遇。狗跑了多少米？',1080,'两人12分钟相遇；狗同样跑12分钟，90×12＝1080米。'],
-m14:['两车从相距360千米的两地同时相向出发，速度为40和50千米/小时。出发后第一次相距90千米在3小时，第二次在几小时？',5,'相遇需4小时；相遇后再分开90千米需1小时，因此第二次在5小时。'],
+m14:['两车从相距360千米的两地同时相向出发，速度为40和50千米/小时。相遇后沿原方向继续匀速行驶。出发后第一次相距90千米在3小时，第二次在几小时？',5,'相遇需4小时；相遇后再分开90千米需1小时，因此第二次在5小时。'],
 m15:['鸡兔共12只，有34条腿，兔有几只？',5,'假设全是鸡24条腿，每将一只鸡换成兔增加2条，(34－24)÷2＝5。'],
 m16:['计算49²＋99。',2500,'99＝2×49＋1，因此49²＋99＝(49＋1)²＝2500。'],
 m17:['甲给出2元、乙得到2元、丙的钱增加一倍、丁的钱减半后，四人钱一样多。原来共有54元，变化后每人多少元？',12,'设变化后每人为x，原来分别为x＋2、x－2、x÷2、2x；合计4.5x＝54，x＝12。'],
-m18:['8瓶饮料，3个空瓶换1瓶饮料。允许先借空瓶，喝完后归还，最多喝多少瓶？',12,'喝8瓶后有8空瓶，换2瓶得4空瓶，再换1瓶剩2空瓶；借1瓶换1瓶后归还，合计12瓶。'],
+m18:['8瓶饮料，3个空瓶换1瓶饮料。允许先借空瓶，喝完后归还，最多喝多少瓶？',12,'喝8瓶后有8空瓶，换2瓶得4空瓶，再换1瓶剩2空瓶；借1个空瓶，兑换并喝完后归还空瓶，合计12瓶。'],
 a0:['两地相距240千米，两车同时相向出发，速度分别50、70千米/小时。几小时相遇？',2,'240÷(50＋70)＝2小时。'],
 a1:['两车同向行驶，前车领先36千米，速度36千米/小时，后车48千米/小时。几小时追上？',3,'每小时缩短12千米，36÷12＝3小时。'],
 a2:['鸡和兔共20只，有56条腿。兔有几只？',8,'假设都是鸡有40条腿，每换一只兔多2条，(56－40)÷2＝8只。'],
@@ -54,7 +114,7 @@ a7:['两数之比为7∶3，差24，较大数为多少？',42,'差4份等于24�
 a8:['甲单独8天完成工作，乙单独12天完成，两人合作几天完成？',4.8,'每天完成1/8＋1/12＝5/24，1÷(5/24)＝4.8天。'],
 a9:['一条80米的直路上每隔5米植树，两端都种，共种多少棵？',17,'间隔80÷5＝16个，两端都种则树为16＋1＝17棵。'],
 a10:['每人分4本书还剩6本，每人分6本缺10本。有多少人？',8,'两种方案相差16本，每人相差2本，16÷2＝8人。'],
-a11:['一片草地每天匀速长草，12头牛能吃4天，10头牛能吃6天。9头牛能吃几天？',8,'以一头牛一天食量为单位。日增长(60－48)÷2＝6，原有48－24＝24，9头牛每天净消耗3，24÷3＝8天。'],
+a11:['一片草地每天匀速长草，每头牛每天吃草一样多，12头牛能吃4天，10头牛能吃6天。9头牛能吃几天？',8,'以一头牛一天食量为单位。日增长(60－48)÷2＝6，原有48－24＝24，9头牛每天净消耗3，24÷3＝8天。'],
 a12:['爸爸42岁，孩子12岁，几年后爸爸年龄是孩子的3倍？',3,'年龄差30岁不变。届时孩子为30÷2＝15岁，需3年。'],
 a13:['今天星期二，25天后是星期几？输入星期数（星期一=1，星期日=7）。',6,'25÷7余4，星期二再往后4天为星期六。'],
 a14:['6本相同的书54元，9本需要多少元？',81,'每本9元，9×9＝81元。'],
@@ -107,8 +167,10 @@ function catalog(){
 window.home=catalog;window.applicationHome=catalog;
 function lesson(id,focus){
  const t=byId[id];if(!t)return catalog();activate(focus==='teach'?'teach':'curriculum');update(t,{seen:true});const r=get(t),l=t.l,v=t.variant,prev=topics[t.n-1],next=topics[t.n+1];
- main.innerHTML='<div class="lesson-shell curriculum-lesson"><div class="lesson-toolbar"><button class="back-link" onclick="home()">← 学习路线</button><div class="lesson-pager"><button '+(prev?'onclick="currLesson(\''+prev.id+'\')"':'disabled')+'>上一课</button><span>'+(t.n+1)+' / '+topics.length+'</span><button '+(next?'onclick="currLesson(\''+next.id+'\')"':'disabled')+'>下一课</button></div></div><div class="lesson-title"><p class="section-kicker">阶段 '+(t.u.s+1)+' · '+escape(t.u.name)+'</p><h1>'+escape(l[0])+'</h1><p>'+escape(l[1])+'</p><div id="curr-status">'+badge(t)+'</div></div><div class="curr-lesson-nav"><a href="#principle">原理</a><a href="#example">例题</a><a href="#practice">变式</a><a href="#explain">讲题</a></div><section class="lesson-section" id="principle"><h2>理解原理</h2><p class="curr-goal">'+escape(l[1])+'</p><p>本单元目标：'+escape(t.u.goal)+'</p></section><section class="lesson-section" id="example"><h2>例题与图解</h2><p class="problem-text">'+escape(t.id==='m2'?'两班合分一批苹果，每人6个。大班人数占总人数的60%，如果只给大班每人10个，只给小班每人几个？':l[2])+'</p>'+(t.app?applicationVisual(t.i):methodVisual(t.i))+'<details '+(!visual(t)?'open':'')+'><summary>完整解题思路</summary><p>'+escape(l[4])+'</p></details></section><section class="lesson-section" id="practice"><h2>独立变式练习</h2><p>把刚学到的方法用于一道新题，不看解析，先独立计算。</p><p class="problem-text">'+escape(v[0])+'</p><form class="answer-form" id="curr-answer"><label>答案 <input name="answer" type="number" step="any" required placeholder="输入数值"></label><button class="primary">提交答案</button></form><p id="curr-feedback" role="status">'+(typeof r.ok==='boolean'?(r.ok?'上次答对，可以开始讲题。':'上次未答对，试着重新计算。'):'')+'</p><details id="curr-solution"><summary>作答后查看参考解析</summary><div id="curr-solution-text">'+(typeof r.ok==='boolean'?escape(v[2]):'请先独立作答。')+'</div></details></section><section class="lesson-section" id="explain"><h2>小小数学老师</h2><p>请孩子用自己的话讲解刚才的变式：已知什么、求什么、为什么选择这个方法、每步如何算、怎样检查。</p><div class="question-note"><strong>虚拟学生的追问</strong><p>'+escape(t.app?l[5]:prompts[t.i])+'</p></div><label for="curr-outline">讲题提纲（选填）</label><textarea id="curr-outline" rows="3" placeholder="整理自己的思路">'+escape(r.outline||'')+'</textarea><div class="curr-record"><button type="button" onclick="recordTeach()">开始录音</button><button type="button" onclick="stopTeaching()">停止录音</button><span id="recstatus" role="status"></span><audio id="playback" controls hidden></audio></div>'+(t.app?'':'<div class="lesson-actions"><button onclick="student('+t.i+')">更多讲辩创练习 →</button></div>')+'<h3>家长评价</h3><p>根据孩子实际讲解表现评分，每项0–2分。</p><form class="rubric-form" id="curr-rubric">'+rubric.map((s,j)=>'<label>'+escape(s)+'<select required name="r'+j+'"><option value="">请选择</option>'+['尚未做到','提示后做到','独立做到'].map((desc,n)=>'<option value="'+n+'" '+(r.scores?.[j]===n?'selected':'')+'>'+n+' '+desc+'</option>').join('')+'</select></label>').join('')+'<button class="primary">保存讲题评价</button></form><p id="curr-teach-result" role="status">'+(Number.isFinite(r.score)?'最近讲题：'+r.score+'/10 分':'')+'</p></section><section class="lesson-section curr-connect"><h2>继续本单元</h2><p>'+escape(t.u.goal)+'</p><div class="curr-topics">'+t.u.ids.filter(x=>x!==id).map(x=>tile(byId[x])).join('')+'</div><div class="lesson-actions"><button onclick="home()">返回课程地图</button>'+(next?'<button class="primary" onclick="currLesson(\''+next.id+'\')">学习下一课 →</button>':'<button class="primary" onclick="report()">查看学习报告</button>')+'</div></section></div>';
+ main.innerHTML='<div class="lesson-shell curriculum-lesson"><div class="lesson-toolbar"><button class="back-link" onclick="home()">← 学习路线</button><div class="lesson-pager"><button '+(prev?'onclick="currLesson(\''+prev.id+'\')"':'disabled')+'>上一课</button><span>'+(t.n+1)+' / '+topics.length+'</span><button '+(next?'onclick="currLesson(\''+next.id+'\')"':'disabled')+'>下一课</button></div></div><div class="lesson-title"><p class="section-kicker">阶段 '+(t.u.s+1)+' · '+escape(t.u.name)+'</p><h1>'+escape(l[0])+'</h1><p>'+escape(l[1])+'</p><div id="curr-status">'+badge(t)+'</div></div><div class="curr-lesson-nav"><a href="#principle">原理</a><a href="#example">例题</a><a href="#practice">变式</a><a href="#explain">讲题</a></div><section class="lesson-section" id="principle"><h2>理解原理</h2><p class="curr-goal">'+escape(l[1])+'</p><p>本单元目标：'+escape(t.u.goal)+'</p></section><section class="lesson-section" id="example"><h2>例题与图解</h2><p class="problem-text">'+escape(l[2])+'</p>'+'<p class="read-figure"><strong>先读图</strong> '+escape(coaching[id][0])+'</p>'+(t.app?applicationVisual(t.i):methodVisual(t.i))+'<details '+(!visual(t)?'open':'')+'><summary>完整解题思路</summary><p>'+escape(l[4])+'</p></details></section><section class="lesson-section" id="practice"><h2>独立变式练习</h2><p>把刚学到的方法用于一道新题，不看解析，先独立计算。</p><p class="problem-text">'+escape(v[0])+'</p><form class="answer-form" id="curr-answer"><label>答案 <input name="answer" type="number" step="any" required placeholder="输入数值"> '+answerUnit(t)+'</label><button class="primary">提交答案</button></form><p id="curr-feedback" role="status">'+(typeof r.ok==='boolean'?(r.ok?'上次答对，可以开始讲题。':'上次未答对，试着重新计算。'):'')+'</p><details id="curr-solution"><summary>作答后查看参考解析</summary><div id="curr-solution-text">'+(typeof r.ok==='boolean'?escape(v[2]):'请先独立作答。')+'</div></details></section><section class="lesson-section" id="explain"><h2>小小数学老师</h2><p>先合上解析，只看下面的题目。自己画一张简图，讲清每一段或每个数的意思，再说为什么这样列式，最后验算。</p><p class="problem-text">'+escape(v[0])+'</p><details class="question-note"><summary>讲完再看 · 虚拟学生的追问</summary><p>'+escape(coaching[id][1])+'</p></details><label for="curr-outline">讲题提纲（选填）</label><textarea id="curr-outline" rows="3" placeholder="整理自己的思路">'+escape(r.outline||'')+'</textarea><div class="curr-record"><button type="button" onclick="recordTeach()">开始录音</button><button type="button" onclick="stopTeaching()">停止录音</button><span id="recstatus" role="status"></span><audio id="playback" controls hidden></audio></div>'+(t.app?'':'<div class="lesson-actions"><button onclick="student('+t.i+')">更多讲辩创练习 →</button></div>')+'<h3>家长评价</h3><p>根据孩子实际讲解表现评分，每项0–2分。</p><form class="rubric-form" id="curr-rubric">'+rubric.map((s,j)=>'<label>'+escape(s)+'<select required name="r'+j+'"><option value="">请选择</option>'+['尚未做到','提示后做到','独立做到'].map((desc,n)=>'<option value="'+n+'" '+(r.scores?.[j]===n?'selected':'')+'>'+n+' '+desc+'</option>').join('')+'</select></label>').join('')+'<button class="primary">保存讲题评价</button></form><p id="curr-teach-result" role="status">'+(Number.isFinite(r.score)?'最近讲题：'+r.score+'/10 分':'')+'</p></section><section class="lesson-section curr-connect"><h2>继续本单元</h2><p>'+escape(t.u.goal)+'</p><div class="curr-topics">'+t.u.ids.filter(x=>x!==id).map(x=>tile(byId[x])).join('')+'</div><div class="lesson-actions"><button onclick="home()">返回课程地图</button>'+(next?'<button class="primary" onclick="currLesson(\''+next.id+'\')">学习下一课 →</button>':'<button class="primary" onclick="report()">查看学习报告</button>')+'</div></section></div>';
  const refresh=()=>{main.querySelector('#curr-status').innerHTML=badge(t)};
+ const explain=main.querySelector('#explain');
+ explain.addEventListener?.('focusin',()=>{for(const d of main.querySelectorAll('#practice details,#example details'))d.open=false});
  main.querySelector('#curr-answer').onsubmit=e=>{e.preventDefault();const val=Number(new FormData(e.target).get('answer')),ok=Math.abs(val-v[1])<1e-7;update(t,{ok,attempts:(get(t).attempts||0)+1,correct:(get(t).correct||0)+(ok?1:0)});main.querySelector('#curr-feedback').textContent=ok?'✓ 正确！现在试着把方法讲出来。':'再想一想：检查数量关系和计算过程。';main.querySelector('#curr-feedback').className=ok?'curr-good':'curr-bad';main.querySelector('#curr-solution-text').textContent=v[2];refresh()};
  main.querySelector('#curr-outline').onchange=e=>update(t,{outline:e.target.value});
  main.querySelector('#curr-rubric').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target),scores=rubric.map((_,j)=>Number(data.get('r'+j))),score=scores.reduce((a,b)=>a+b,0);update(t,{scores,score,outline:main.querySelector('#curr-outline').value});main.querySelector('#curr-teach-result').textContent='已保存：'+score+'/10 分。'+(state(t)==='已达标'?'本课达标！':'独立变式正确且评价至少8分即可达标。');refresh()};
@@ -127,7 +189,7 @@ let quiz=[],pos=0,points=0;
 window.exam=()=>{page('综合考核','从全部课程抽取独立变式，或按学习阶段考核。不计入课程讲题评价。','<section class="lesson-section"><button class="primary" onclick="currQuiz(-1)">全体系随机 10 题</button><div class="curr-topics">'+stages.map(([name],s)=>'<button class="curr-topic" onclick="currQuiz('+s+')"><strong>'+name+'</strong><span>'+stageTopics(s).length+' 题 →</span></button>').join('')+'</div></section>','exam')};
 window.currQuiz=s=>{quiz=(s===-1?[...topics]:stageTopics(s)).map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(s===-1)quiz=quiz.slice(0,10);pos=0;points=0;quizPage()};
 function quizPage(){if(pos>=quiz.length){page('考核完成','这次答对 '+points+' / '+quiz.length+' 题。','<section class="lesson-section"><button class="primary" onclick="report()">查看学习报告</button> <button onclick="wrong()">复习错题</button></section>','exam');return}
- const t=quiz[pos],v=t.variant;page('综合考核','第 '+(pos+1)+' / '+quiz.length+' 题 · '+t.u.name,'<section class="lesson-section"><h2>'+escape(v[0])+'</h2><form class="answer-form" id="quiz-form"><label>答案 <input type="number" name="answer" step="any" required></label><button class="primary">提交</button></form><p id="quiz-feedback" role="status"></p><button id="quiz-next" hidden>下一题</button></section>','exam');
+ const t=quiz[pos],v=t.variant;page('综合考核','第 '+(pos+1)+' / '+quiz.length+' 题 · '+t.u.name,'<section class="lesson-section"><h2>'+escape(v[0])+'</h2><form class="answer-form" id="quiz-form"><label>答案 <input type="number" name="answer" step="any" required> '+answerUnit(t)+'</label><button class="primary">提交</button></form><p id="quiz-feedback" role="status"></p><button id="quiz-next" hidden>下一题</button></section>','exam');
  const form=main.querySelector('#quiz-form');form.onsubmit=e=>{e.preventDefault();const ok=Math.abs(Number(new FormData(form).get('answer'))-v[1])<1e-7;points+=Number(ok);update(t,{seen:true,ok,attempts:(get(t).attempts||0)+1,correct:(get(t).correct||0)+Number(ok)});main.querySelector('#quiz-feedback').textContent=(ok?'✓ 正确。':'答案不正确。')+' '+v[2];form.querySelectorAll('input,button').forEach(x=>x.disabled=true);main.querySelector('#quiz-next').hidden=false};main.querySelector('#quiz-next').onclick=()=>{pos++;quizPage()}
 }
 window.OlympiadCurriculum={stages,units,topics,variants,state};

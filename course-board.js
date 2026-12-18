@@ -3,7 +3,7 @@
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=n=>Math.max(0,Math.min(1,n));
 function spoken(value){
- return String(value).replace(/(\d+(?:\.\d+)?)%/g,'百分之$1').replace(/\d+(?:\.\d+)?(?=x)/g,m=>m+' ').replace(/[+＋]/g,' 加 ').replace(/[−–-]/g,' 减 ').replace(/×/g,' 乘 ').replace(/÷/g,' 除以 ').replace(/=/g,' 等于 ').replace(/≈/g,' 约等于 ').replace(/[∶:]/g,' 比 ').replace(/°/g,' 度').replace(/\//g,'，').replace(/…/g,'依次加到').replace(/[()（）]/g,m=>m==='('||m==='（'?'，括号内，':'，括号结束，').replace(/\bx\b/g,'未知数 X');
+ return String(value).replace(/(\d+)\s*千米\/小时/g,'每小时$1千米').replace(/(\d+)\s*米\/分钟/g,'每分钟$1米').replace(/(\d+(?:\.\d+)?)%/g,'百分之$1').replace(/\d+(?:\.\d+)?(?=x)/g,m=>m+' ').replace(/[+＋]/g,' 加 ').replace(/[−–-]/g,' 减 ').replace(/×/g,' 乘 ').replace(/÷/g,' 除以 ').replace(/=/g,' 等于 ').replace(/≈/g,' 约等于 ').replace(/[∶:]/g,' 比 ').replace(/°/g,' 度').replace(/\//g,'，').replace(/…/g,'依次加到').replace(/[()（）]/g,m=>m==='('||m==='（'?'，括号内，':'，括号结束，').replace(/\bx\b/g,'未知数 X');
 }
 function segments(data){return data.steps.map(s=>[s[0]+'。'+spoken(s[1]),spoken(s[2])]);}
 function duration(value){return Math.max(2400,Math.min(14000,Array.from(value.replace(/\s/g,'')).length*230+900))}

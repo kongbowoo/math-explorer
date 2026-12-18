@@ -16,8 +16,8 @@ window.MathStudio={registry,async prepare(T,key,webgl){
   if(!has(name))return null;
   let o=new T.Group();o.position.set(x,y,z);o.scale.setScalar(scale);parent.add(o);
   if(webgl){const model=models[name].scene.clone(true);model.traverse(m=>{if(!m.isMesh)return;m.geometry=m.geometry.clone();m.castShadow=m.receiveShadow=true;m.material=m.material.clone();for(const prop of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])if(m.material[prop]){m.material[prop]=m.material[prop].clone();m.material[prop].needsUpdate=true}
-   if(name==='car-green'&&m.material.name.includes('Body paint')){m.material.map=null;m.material.color.setHex(0x159b84)}
-   if(name.startsWith('bottle-')&&m.material.name.includes('Bottle blue')){m.material.map=null;m.material.color.setHex(name==='bottle-green'?0x159b84:0xe5a52c)}
+   if(name==='car-green'&&m.material.name.includes('Body paint')){m.material.map?.dispose();m.material.map=null;m.material.color.setHex(0x117967)}
+   if(name.startsWith('bottle-')&&m.material.name.includes('Bottle blue')){m.material.map?.dispose();m.material.map=null;m.material.color.setHex(name==='bottle-green'?0x159b84:0xe5a52c)}
   });o.add(model)}
   else{const {image,meta}=models[name],tex=new T.Texture(image);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;const s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.position.y=meta.centerY;s.scale.set(meta.width,meta.height,1);s.userData.studioSprite=true;s.userData.studioName=name;o.add(s)}
   return o;
