@@ -43,6 +43,12 @@ assert.equal(visual.appMap[6],'ratio');
 assert.equal(visual.methodMap[5],'balance');
 assert.equal(visual.methodMap[12],'triangle');
 assert.ok(js.includes('new T.WebGLRenderer'));
+assert.ok(js.includes('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'));
+for (const addon of ['vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js']) {
+  const source=fs.readFileSync(addon,'utf8');
+  assert.ok(source.includes('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'), addon+' must import the same pinned Three.js core');
+  assert.ok(!source.includes('../three.module.js'), addon+' must not reference a missing local core');
+}
 assert.ok(js.includes('MeshPhysicalMaterial'));
 assert.ok(js.includes('window.gsap.to'));
 assert.ok(js.includes('window.katex.render'));
