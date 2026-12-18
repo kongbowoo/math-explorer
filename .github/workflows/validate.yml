@@ -22,7 +22,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Render and audit all 51 diagrams at every teaching step
         run: node tests/visual-audit.test.cjs
-      - name: Render and audit all ten optional 3D lesson scenes
+      - name: Render and audit all eight selected 3D lesson scenes
         run: node tests/spatial-audit.test.cjs
       - name: Upload visual audit contact sheets and report
         if: always()
