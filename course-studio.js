@@ -2,7 +2,7 @@
    All geometry and images are original, reproducible by tools/build_studio.py. */
 (()=>{
 const base=new URL('assets/studio/',document.currentScript.src),loaderURL=new URL('vendor/GLTFLoader.js',document.currentScript.src).href;
-const registry={meeting:['car-blue','car-green'],chase:['car-blue','car-green'],cases:['car-blue','car-green'],chicken:['chicken','rabbit'],adjust:['chicken','rabbit'],plant:['tree'],balance:['wood-crate','paper-crate'],train:['train'],bottle:['bottle'],borrow:['bottle','bottle-green','bottle-gold']};
+const registry={meeting:['car-blue','car-green'],chase:['car-blue','car-green'],cases:['car-blue','car-green'],chicken:['chicken','rabbit'],adjust:['chicken','rabbit'],balance:['wood-crate','paper-crate'],train:['train'],bottle:['bottle']};
 const variant={'car-green':'car-blue','bottle-green':'bottle','bottle-gold':'bottle'};
 let loader,metadata;const meshes=new Map(),images=new Map();
 const img=name=>{if(!images.has(name))images.set(name,new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=new URL(name+'.webp',base).href}));return images.get(name)};
