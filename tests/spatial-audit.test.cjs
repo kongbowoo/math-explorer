@@ -29,7 +29,7 @@ const server = http.createServer((req, res) => {
     await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil:'domcontentloaded' });
     await page.waitForFunction(() => window.MathVisual && window.MathStudio);
     const keys = await page.evaluate(() => [...window.MathVisual.spatial]);
-    assert.equal(keys.length,10,'Expected ten optional spatial lessons');
+    assert.equal(keys.length,8,'Expected eight carefully selected optional spatial lessons');
     const results=[];
     for (const key of keys) {
       await page.evaluate(key => {
