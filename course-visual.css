@@ -38,7 +38,7 @@
 .cv-svg{display:block;width:100%;height:100%;font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-weight:600;overflow:visible}
 .cv-svg .svg-label{font-size:17px;fill:#3f566b;font-weight:580}.cv-svg .svg-value{font-size:21px;font-weight:750}.cv-svg .svg-value:not([fill]){fill:#243d56}.cv-svg .svg-cell{font-size:17px;font-weight:700}
 .cv-formula .katex{font-size:1.12em}.cv-formula .katex-html{white-space:normal}.cv-formula .katex-display{margin:0}
-@media(max-width:650px){.course-visual-stage.cv-vector-stage{height:clamp(180px,48vw,270px)}.cv-svg .svg-label{font-size:20px}.cv-svg .svg-value{font-size:23px}.cv-svg .svg-cell{font-size:19px}.cv-formula .katex{font-size:1.04em}}
+@media(max-width:650px){.course-visual-stage.cv-vector-stage{height:clamp(210px,60vw,300px)}.cv-svg{font-size:25px}.cv-svg .svg-label{font-size:26px}.cv-svg .svg-value{font-size:30px}.cv-svg .svg-cell{font-size:25px}.cv-formula .katex{font-size:1.04em}}
 /* Cumulative guided derivation, distinct from the independent freehand board. */
 .cv-board{margin:0 22px 16px;padding:18px 20px;background:#fdfdfb;border:1px solid #dbe5df;border-radius:13px;box-shadow:inset 0 1px 0 #fff}
 .cv-board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px dashed #d9e3dc}.cv-board-head h4{font-size:16px;color:#234735;margin:0}.cv-board-head button{margin:0;font-size:12px;min-height:33px;padding:5px 10px;background:#f0f6f1;border:1px solid #d6e4da;color:#275c46;border-radius:7px}
