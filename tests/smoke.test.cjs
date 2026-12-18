@@ -259,3 +259,17 @@ console.log('Branding and bookmark metadata checks passed.');
 require('./whiteboard.test.cjs');
 assert.ok(html.includes('src="course-whiteboard.js?'));
 assert.ok(html.includes('href="course-whiteboard.css?'));
+
+// Verify all 51 whiteboard topics use the curriculum's audited independent variants.
+let whiteboardOptions;
+c.window.MathWhiteboard={mount:opts=>{whiteboardOptions=opts;}};
+c.boardNotes=[];
+c.window.whiteboardHome();
+const wbTopics=whiteboardOptions.groups.flatMap(g=>g.topics);
+assert.equal(wbTopics.length,51);
+for(const t of wbTopics){
+ assert.equal(t.question,curriculum.variants[t.id][0]);
+ assert.equal(t.solution,curriculum.variants[t.id][2]);
+ assert.ok(typeof t.prompt==='string'&&t.prompt.length>5,t.id+' missing coaching question');
+}
+console.log('Whiteboard task, prompt and hidden solution mapped for all 51 topics.');

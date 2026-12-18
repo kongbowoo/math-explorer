@@ -109,6 +109,8 @@
       undo(){if(!pending&&ops.length){redo.push(ops.pop());replay();}},
       redo(){if(!pending&&redo.length){ops.push(redo.pop());replay();}},
       clear(){if(!pending&&ops.length&&ops[ops.length-1].kind!=='clear'){ops.push({kind:'clear'});redo=[];replay();}},
+      getDraft(){return {ops:ops.slice(),redo:redo.slice()};},
+      restoreDraft(draft){pending=null;if(frame!==null){caf(frame);frame=null;}ops=(draft?.ops||[]).slice();redo=(draft?.redo||[]).slice();replay();},
       snapshot(){const output=canvas.ownerDocument.createElement('canvas');output.width=W;output.height=H;const c=output.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.drawImage(base,0,0);return output.toDataURL('image/png');}
     };
     canvas.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const key=e.key.toLowerCase();if(key==='z'||key==='y'){e.preventDefault();if(key==='y'||e.shiftKey)api.redo();else api.undo();}});
@@ -127,22 +129,39 @@
   const colors=[['松石绿','#164c43'],['数学蓝','#315fce'],['红色','#c23e40'],['炭黑','#26343c'],['金棕色','#a66b16']];
   const icon=d=>'<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
   function template(groups) {
+    const first=groups.flatMap(g=>g.topics)[0]||{};
     return '<div class="wb-shell"><div class="lesson-title wb-title"><h1>讲题白板</h1><p>画出数量关系，写出算式，再用自己的话讲清楚。</p></div>'+
       '<div class="wb-layout"><section class="wb-editor" aria-label="数学讲题白板"><div class="wb-top"><div><h2>我的数学图解</h2><p>鼠标、触控笔和手指均可绘图。</p></div><label class="wb-topic">知识点<select id="boardLesson">'+groups.map(g=>'<optgroup label="'+escape(g.name)+'">'+g.topics.map(t=>'<option value="'+escape(t.id)+'">'+escape(t.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label></div>'+
+      '<section class="wb-task" aria-label="本次讲题任务"><h3>本次讲题 <span>独立变式</span></h3><p id="wbQuestion" aria-live="polite">'+escape(first.question||'请选择知识点')+'</p><p class="wb-task-prompt"><strong>讲题追问</strong><span id="wbPrompt">'+escape(first.prompt||'说出数量关系和计算理由。')+'</span></p></section>'+
       '<div class="wb-tools" role="group" aria-label="绘图工具">'+tools.map(([key,label,d,help])=>'<button type="button" class="wb-tool" data-wb-tool="'+key+'" title="'+escape(help)+'" aria-pressed="'+(key==='smart')+'">'+icon(d)+'<span>'+label+'</span></button>').join('')+'</div>'+
       '<div class="wb-settings"><div class="wb-colors" role="group" aria-label="画笔颜色">'+colors.map(([label,value],i)=>'<button type="button" class="wb-swatch" data-wb-color="'+value+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(i===0)+'"><span style="background:'+value+'"></span></button>').join('')+'</div><label class="wb-width">粗细<select id="boardWidth"><option value="3">细</option><option value="5" selected>中</option><option value="9">粗</option></select></label>'+
       '<div class="wb-actions"><button type="button" id="wbUndo" disabled title="撤销（Ctrl+Z）">'+icon('M10 6 4 12l6 6 M4 12h12a7 7 0 0 1 0 14')+'<span>撤销</span></button><button type="button" id="wbRedo" disabled title="重做（Ctrl+Y）">'+icon('M18 6l6 6-6 6 M24 12H12a7 7 0 0 0 0 14')+'<span>重做</span></button><button type="button" id="wbClear" disabled>'+icon('M6 8h16M11 4h6M8 8l1 16h10l1-16 M12 12v8M16 12v8')+'<span>清空</span></button></div></div>'+
       '<div class="wb-paper"><canvas id="mathCanvas" tabindex="0" width="960" height="720" data-tool="smart" aria-label="数学讲题绘图区域" aria-describedby="wbHint"></canvas></div>'+
       '<div class="wb-footer"><p id="wbHint" aria-live="polite">'+tools[0][3]+'</p><label class="wb-grid"><input id="wbGrid" type="checkbox" checked> 网格</label></div></section>'+
-      '<aside class="wb-side"><section class="wb-guide"><h2>讲题思路</h2><ol><li><strong>读懂题目</strong><span>已知什么？要求什么？</span></li><li><strong>画出关系</strong><span>线段、图形或表格表示数量关系。</span></li><li><strong>说明理由</strong><span>为什么使用这个算式？</span></li><li><strong>检验答案</strong><span>单位、计算和结论是否合理？</span></li></ol></section><section class="wb-note"><label for="boardExplain">我的讲解与算式</label><textarea id="boardExplain" rows="6" placeholder="已知：…\n数量关系：…\n算式：…\n答案与检验：…"></textarea><button type="button" class="primary wb-save" id="wbSave">保存讲题作品</button><p id="boardStatus" role="status"></p></section></aside></div>'+
-      '<section class="lesson-section wb-gallery-section"><h2>我的讲题作品</h2><div id="boardGallery" class="wb-gallery"></div></section></div>';
+      '<aside class="wb-side"><section class="wb-guide"><h2>讲题思路</h2><ol><li><strong>读懂题目</strong><span>已知什么？要求什么？</span></li><li><strong>画出关系</strong><span>线段、图形或表格表示数量关系。</span></li><li><strong>说明理由</strong><span>为什么使用这个算式？</span></li><li><strong>检验答案</strong><span>单位、计算和结论是否合理？</span></li></ol><details id="wbSolution" class="wb-solution"><summary>讲完后核对解题思路</summary><p id="wbSolutionText">'+escape(first.solution||'')+'</p></details></section><section class="wb-note"><label for="boardExplain">我的讲解与算式</label><textarea id="boardExplain" rows="6" placeholder="已知：…\n数量关系：…\n算式：…\n答案与检验：…"></textarea><button type="button" class="primary wb-save" id="wbSave">保存讲题作品</button><p id="boardStatus" role="status"></p></section></aside></div>'+
+      '<section class="lesson-section wb-gallery-section"><h2 id="wbGalleryHeading" tabindex="-1">我的讲题作品</h2><p id="wbGalleryStatus" role="status" aria-live="polite"></p><div id="boardGallery" class="wb-gallery"></div></section></div>';
   }
   function mount({root,groups,notes,topicName,persist}) {
     root.innerHTML=template(groups);
     const $=s=>root.querySelector(s),canvas=$('#mathCanvas'),hint=$('#wbHint'),status=$('#boardStatus');
-    const gallery=$('#boardGallery');
+    const gallery=$('#boardGallery'),galleryStatus=$('#wbGalleryStatus'),topicMap=new Map(groups.flatMap(g=>g.topics).map(t=>[t.id,t]));
+    let pendingDelete=null;
     function renderGallery(){
-      gallery.innerHTML=notes.length?notes.slice().reverse().map(n=>'<article class="wb-work"><div class="wb-work-head"><strong>'+escape(topicName(n))+'</strong><small>'+escape(new Date(n.time).toLocaleString())+'</small></div>'+(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(n.image||'')?'<img loading="lazy" alt="保存的数学讲题图解" src="'+escape(n.image)+'">':'')+'<p>'+escape(n.explain||'')+'</p></article>').join(''):'<p class="wb-empty">还没有讲题作品。完成一张图解后，保存你的讲解。</p>';
+      gallery.innerHTML=notes.length?notes.map((n,i)=>({n,i})).reverse().map(({n,i})=>'<article class="wb-work"><div class="wb-work-head"><div><strong>'+escape(topicName(n))+'</strong><small>'+escape(new Date(n.time).toLocaleString())+'</small></div><button type="button" class="wb-delete" data-wb-delete="'+i+'" aria-label="删除 '+escape(topicName(n))+' 讲题作品">删除</button></div>'+
+        (n.question?'<p class="wb-work-question">'+escape(n.question)+'</p>':'')+
+        (/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(n.image||'')?'<img loading="lazy" alt="保存的数学讲题图解" src="'+escape(n.image)+'">':'')+'<p>'+escape(n.explain||'')+'</p>'+
+        (pendingDelete===i?'<div class="wb-delete-confirm"><p>删除这份讲题作品？删除后无法恢复。</p><div><button type="button" data-wb-cancel="'+i+'">取消</button><button type="button" class="wb-danger" data-wb-confirm="'+i+'">确认删除</button></div></div>':'')+'</article>').join(''):'<p class="wb-empty">还没有讲题作品。完成一张图解后，保存你的讲解。</p>';
+      gallery.querySelectorAll('[data-wb-delete]').forEach(b=>b.onclick=()=>{
+        pendingDelete=Number(b.dataset.wbDelete);galleryStatus.textContent='';renderGallery();gallery.querySelector('[data-wb-cancel="'+pendingDelete+'"]')?.focus();
+      });
+      gallery.querySelectorAll('[data-wb-cancel]').forEach(b=>b.onclick=()=>{
+        const i=pendingDelete;pendingDelete=null;renderGallery();gallery.querySelector('[data-wb-delete="'+i+'"]')?.focus();
+      });
+      gallery.querySelectorAll('[data-wb-confirm]').forEach(b=>b.onclick=()=>{
+        const i=Number(b.dataset.wbConfirm);if(pendingDelete!==i)return;
+        try{removeNote(notes,i,persist);}catch{galleryStatus.textContent='删除失败，原作品仍然保留，请重试。';return;}
+        pendingDelete=null;renderGallery();galleryStatus.textContent='已删除这份讲题作品。';$('#wbGalleryHeading').focus({preventScroll:true});
+      });
     }
     let selected='smart';
     const sync=({canUndo,canRedo,hasWork})=>{$('#wbUndo').disabled=!canUndo;$('#wbRedo').disabled=!canRedo;$('#wbClear').disabled=!hasWork;};
@@ -154,17 +173,32 @@
       selected=key;drawing.setMode(key);root.querySelectorAll('[data-wb-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wbTool===key)));
       hint.textContent=tools.find(t=>t[0]===key)[3];
     }
+    let currentTopic=$('#boardLesson').value;
+    const drafts=new Map();
+    $('#boardLesson').onchange=e=>{
+      const id=e.target.value,t=topicMap.get(id);if(!t||id===currentTopic)return;
+      drafts.set(currentTopic,{drawing:drawing.getDraft(),explain:$('#boardExplain').value});
+      const draft=drafts.get(id);currentTopic=id;
+      drawing.restoreDraft(draft?.drawing);$('#boardExplain').value=draft?.explain||'';
+      $('#wbQuestion').textContent=t.question;$('#wbPrompt').textContent=t.prompt;$('#wbSolutionText').textContent=t.solution;$('#wbSolution').open=false;
+      hint.textContent=tools.find(x=>x[0]===selected)[3];status.textContent='';
+    };
     root.querySelectorAll('[data-wb-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.wbTool));
     root.querySelectorAll('[data-wb-color]').forEach(b=>b.onclick=()=>{drawing.setColor(b.dataset.wbColor);if(selected==='erase')setTool('smart');root.querySelectorAll('[data-wb-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
     $('#boardWidth').onchange=e=>drawing.setWidth(Number(e.target.value));
     $('#wbGrid').onchange=e=>canvas.parentElement.classList.toggle('no-grid',!e.target.checked);
     $('#wbUndo').onclick=()=>{drawing.undo();hint.textContent='已撤销上一步。';};$('#wbRedo').onclick=()=>{drawing.redo();hint.textContent='已重做上一步。';};$('#wbClear').onclick=()=>{drawing.clear();hint.textContent='白板已清空，可以撤销。';};
     $('#wbSave').onclick=()=>{
-      const note={id:$('#boardLesson').value,image:drawing.snapshot(),explain:$('#boardExplain').value,time:Date.now()};
+      const note={id:currentTopic,question:topicMap.get(currentTopic)?.question||'',image:drawing.snapshot(),explain:$('#boardExplain').value,time:Date.now()};
       notes.push(note);try{persist(notes);}catch{notes.pop();status.textContent='保存失败，浏览器本地存储可能已满。';return;}
-      status.textContent='作品已保存到当前浏览器。';renderGallery();
+      status.textContent='作品已保存到当前浏览器。';pendingDelete=null;galleryStatus.textContent='';renderGallery();
     };
     renderGallery();return drawing;
   }
-  return {shape,simplify,drawStroke,createDrawing,template,mount};
+  // Write the new list first; storage failures must not remove the in-memory work.
+  function removeNote(notes,index,persist){
+    if(!Number.isInteger(index)||index<0||index>=notes.length)throw new RangeError('invalid note index');
+    const next=notes.slice();next.splice(index,1);persist(next);notes.splice(index,1);
+  }
+  return {shape,simplify,drawStroke,createDrawing,template,mount,removeNote};
 });

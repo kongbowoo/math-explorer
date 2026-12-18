@@ -49,3 +49,20 @@ for(const k of ['boardLesson','mathCanvas','boardExplain','wbUndo','wbRedo','wbC
 assert.match(html,/aria-pressed="true"/);assert.match(html,/option value="a0">相遇/);
 for(const f of ['assets/icons/board-pencil.svg','assets/icons/board-eraser.svg','course-whiteboard.css'])assert.ok(fs.statSync(f).size>0);
 console.log('PASS: whiteboard line recognition, curve smoothing, corners, shapes, transparent erasing, undo/redo/clear, cancel and image export.');
+
+// Switching topics retains independent undo histories, and deletion is transactional.
+const drawingA=draw.getDraft();assert.ok(drawingA.ops.length>0);
+draw.restoreDraft();assert.deepEqual(draw.getDraft(),{ops:[],redo:[]});
+stroke([[5,5],[45,5]]);const drawingB=draw.getDraft();
+draw.restoreDraft(drawingA);assert.deepEqual(draw.getDraft(),drawingA);
+draw.restoreDraft(drawingB);assert.equal(draw.getDraft().ops.length,1);
+const remove=require('../course-whiteboard.js').removeNote;
+const notes=[{i:3,time:1},{id:'a0',time:2},{id:'a2',time:3}];
+const old=notes.slice();let stored;
+assert.throws(()=>remove(notes,1,()=>{throw Error('storage unavailable');}));assert.deepEqual(notes,old);
+remove(notes,1,n=>{stored=n.slice()});assert.deepEqual(notes,[old[0],old[2]]);assert.deepEqual(stored,notes);
+assert.throws(()=>remove(notes,99,()=>{}),RangeError);
+const task=template([{name:'阶段',topics:[{id:'a0',name:'相遇',question:'甲乙相距240千米。',prompt:'两段路程的和是多少？',solution:'参考思路'}]}]);
+assert.ok(task.includes('id="wbQuestion"'));assert.ok(task.includes('甲乙相距240千米。'));assert.ok(task.includes('两段路程的和是多少？'));assert.match(task,/<details id="wbSolution" class="wb-solution">/);
+assert.ok(task.includes('id="wbGalleryStatus"'));
+console.log('PASS: topic-specific task template, independent drafts and safe saved-work deletion.');

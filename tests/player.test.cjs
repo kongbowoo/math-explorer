@@ -25,6 +25,12 @@ try{
  await page.setViewportSize({width:1440,height:1000});
  await page.getByRole('button',{name:'讲题白板',exact:true}).click();
  assert.equal(await $('#boardLesson option').count(),51);
+ assert.match(await $('#wbQuestion').innerText(),/49²/);
+ assert.equal(await $('#wbSolution').getAttribute('open'),null);
+ await $('#boardLesson').selectOption('a0');
+ assert.match(await $('#wbQuestion').innerText(),/240千米/);
+ assert.match(await $('#wbPrompt').innerText(),/两车分别行驶/);
+ await $('#wbSolution summary').click();assert.ok(await $('#wbSolutionText').isVisible());
  assert.equal(await $('[data-wb-tool=smart]').getAttribute('aria-pressed'),'true');
  const canvas=$('#mathCanvas');await canvas.scrollIntoViewIfNeeded();const box=await canvas.boundingBox();
  await page.mouse.move(box.x+30,box.y+60);await page.mouse.down();await page.mouse.move(box.x+110,box.y+63,{steps:8});await page.mouse.move(box.x+190,box.y+58,{steps:8});await page.mouse.up();
@@ -33,7 +39,13 @@ try{
  await $('[data-wb-tool=curve]').click();assert.equal(await $('[data-wb-tool=curve]').getAttribute('aria-pressed'),'true');
  await $('#boardExplain').fill('先求速度和，再用路程除以速度和。');await $('#wbSave').click();
  assert.match(await $('#boardStatus').innerText(),/作品已保存/);assert.equal(await $('#boardGallery img').count(),1);
- await page.reload();await page.getByRole('button',{name:'讲题白板',exact:true}).click();assert.equal(await $('#boardGallery img').count(),1);
+ await $('#boardLesson').selectOption('a2');assert.match(await $('#wbQuestion').innerText(),/56条腿/);assert.equal(await $('#wbSolution').getAttribute('open'),null);assert.equal(await $('#boardExplain').inputValue(),'');assert.ok(await $('#wbUndo').isDisabled());
+ await $('#boardExplain').fill('第二份讲题作品');await $('#wbSave').click();assert.equal(await $('#boardGallery img').count(),2);
+ await $('#boardLesson').selectOption('a0');assert.match(await $('#boardExplain').inputValue(),/先求速度和/);assert.ok(await $('#wbUndo').isEnabled());
+ const deleteSecond=page.getByRole('button',{name:'删除 鸡兔同笼 讲题作品',exact:true});
+ await deleteSecond.click();await page.getByRole('button',{name:'取消',exact:true}).click();assert.equal(await $('#boardGallery img').count(),2);
+ await deleteSecond.click();await page.getByRole('button',{name:'确认删除',exact:true}).click();assert.equal(await $('#boardGallery img').count(),1);assert.match(await $('#wbGalleryStatus').innerText(),/已删除/);
+ await page.reload();await page.getByRole('button',{name:'讲题白板',exact:true}).click();assert.equal(await $('#boardGallery img').count(),1);assert.match(await $('#boardGallery').innerText(),/240千米/);
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await $('.wb-shell').screenshot({path:'/tmp/math-whiteboard-mobile.png'});
  assert.deepEqual(errors,[]);console.log('PASS: voice toggle, localized speech, pause/resume, speed, equation narration, finish/reset/next, navigation cancellation, vector and 3D, mobile layout.');

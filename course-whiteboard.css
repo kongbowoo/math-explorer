@@ -58,3 +58,28 @@
 .wb-empty{grid-column:1/-1;margin:0;padding:14px 0;color:#536b60;font-size:14px}
 @media(max-width:980px){.wb-layout{grid-template-columns:minmax(0,1fr)}.wb-side{grid-template-columns:repeat(2,minmax(0,1fr))}.wb-top{padding:16px}.wb-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.wb-title{margin-bottom:14px}.wb-top{padding:14px;align-items:flex-start}.wb-topic{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr)}.wb-topic select{width:100%;font-size:16px}.wb-tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px}.wb-tools .wb-tool{min-height:58px}.wb-settings{padding:6px 8px 10px;gap:7px}.wb-colors .wb-swatch{width:35px;min-height:44px}.wb-actions{margin-left:0;flex:1;justify-content:flex-end}.wb-actions button{min-height:44px;padding:5px 7px}.wb-paper{margin:10px 8px 0;background-size:14px 14px}.wb-footer{padding:8px 10px 12px;align-items:flex-start}.wb-side{grid-template-columns:minmax(0,1fr);gap:12px}.wb-note,.wb-guide{padding:16px}.wb-guide ol{gap:12px}.wb-note textarea{font-size:16px}.wb-gallery{grid-template-columns:minmax(0,1fr)}}
+/* The selected problem stays immediately above the diagram and its solution stays hidden. */
+.wb-task{padding:16px 20px;border-bottom:1px solid var(--line);background:#f8fbf8}
+.wb-task h3{display:flex;align-items:center;gap:8px;color:#164c43;font-size:16px;line-height:1.4;margin:0 0 8px}
+.wb-task h3 span{font-size:11px;font-weight:600;color:#436257;background:#e5f1e9;border:1px solid #d5e5dc;border-radius:5px;padding:2px 7px}
+#wbQuestion{margin:0;font-size:16px;font-weight:600;line-height:1.65;color:#233d36;overflow-wrap:anywhere}
+.wb-task .wb-task-prompt{display:flex;gap:9px;align-items:baseline;font-size:13px;color:#536b60;margin:10px 0 0;line-height:1.6}
+.wb-task-prompt strong{color:#164c43;flex-shrink:0}
+.wb-task-prompt span{min-width:0;overflow-wrap:anywhere}
+.wb-guide .wb-solution{margin:16px 0 0;padding:10px 12px;background:#f5f8f5;border:1px solid #dce6dd;border-radius:9px;color:#164c43;font-size:13px}
+.wb-solution summary{font-weight:650;cursor:pointer}
+.wb-solution p{font-size:13px;margin:8px 0 0;line-height:1.6;overflow-wrap:anywhere}
+.wb-gallery .wb-work-head{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:8px}
+.wb-work-head>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.wb-gallery .wb-delete{min-height:34px;flex-shrink:0;padding:4px 10px;color:#9b3537;background:#fff;border:1px solid #e6c8c8;font-size:12px;border-radius:8px}
+.wb-gallery .wb-delete:hover{background:#fff1f1;border-color:#d89d9d}
+.wb-work .wb-work-question{margin:8px 0 10px;font-size:13px;color:#436257;background:#f4f7f4;padding:8px;border-radius:8px}
+.wb-delete-confirm{margin-top:10px;padding:10px;background:#fff4f3;border:1px solid #efcecc;border-radius:9px}
+.wb-delete-confirm p{margin:0 0 8px!important;color:#842f32}
+.wb-delete-confirm>div{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.wb-delete-confirm button{min-height:40px;font-size:13px;padding:7px 12px}
+.wb-delete-confirm .wb-danger{color:#fff;background:#a4373a;border-color:#a4373a}
+.wb-delete-confirm .wb-danger:hover{background:#872c2f}
+#wbGalleryStatus{color:#164c43;font-size:13px;margin:0 0 10px}
+#wbGalleryStatus:empty{display:none}
+@media(max-width:620px){.wb-task{padding:14px}.wb-task .wb-task-prompt{flex-direction:column;gap:3px}.wb-gallery .wb-delete{min-height:44px}.wb-delete-confirm button{min-height:44px}}
