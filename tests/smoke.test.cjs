@@ -62,7 +62,7 @@ assert.ok(hybrid.svg('assume',2).includes('17道正确，3道错误'), 'Assumpti
 assert.ok(hybrid.svg('cases',1).includes('相距 80 千米'), 'Travel case must show the pre-meeting 80 km state');
 assert.ok(hybrid.svg('cases',2).includes('两个答案：4小时或6小时'), 'Travel case must explain both valid times');
 for (const key of Object.keys(visual.models)) assert.ok(hybrid.exact.has(key), key+' missing default 2D diagram');
-assert.equal(visual.spatial.size,10);
+assert.equal(visual.spatial.size,8);
 for (const key of visual.spatial) assert.ok(visual.card(key).includes('cv-view-3d'));
 for (const key of ['average','work','assume','letters','ages','trial','concrete','knockout','triangle','trapezoid']) assert.ok(!visual.card(key).includes('cv-view-3d'));
 assert.ok(css.includes('.course-visual-stage'));
