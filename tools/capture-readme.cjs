@@ -19,7 +19,7 @@ async function capture(browser, type, settings) {
   const page = await context.newPage();
   const button = (name)=>page.getByRole('button',{name,exact:true});
   const heading = (name)=>page.getByRole('heading',{name,exact:true});
-  const nav = async(name)=>{await button(name).click(); await page.waitForTimeout(400);};
+  const nav = async(name)=>{if(!await button(name).isVisible()) await page.getByRole('button',{name:/菜单/}).click(); await button(name).click(); await page.waitForTimeout(400);};
   const top = async()=>{await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));};
   const screenshot = async(name)=>{
     await page.evaluate(()=>document.fonts.ready);
