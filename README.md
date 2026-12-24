@@ -24,15 +24,15 @@
 以下为实际网站浏览器截图，而非设计稿。截图中的学习状态仅用于界面展示，不代表孩子的真实学习成果。点击图片可查看原图。
 
 <!-- SCREENSHOT_GALLERY_START -->
-| 功能 | 桌面端 |
-| --- | --- |
-| **首页与学习路线** — 课程体系、进度和入口 | [![首页桌面](docs/screenshots/home-desktop.jpg)](docs/screenshots/home-desktop.jpg) |
-| **课程学习** — 原理、例题、变式、讲题 | [![课程桌面](docs/screenshots/curriculum-desktop.jpg)](docs/screenshots/curriculum-desktop.jpg) |
-| **动画图解** — 数量关系、分步推导、播放控制 | [![动画桌面](docs/screenshots/animation-desktop.jpg)](docs/screenshots/animation-desktop.jpg) |
-| **奥数闯关** — 逐关解锁、星级、经验值 | [![闯关桌面](docs/screenshots/challenge-desktop.jpg)](docs/screenshots/challenge-desktop.jpg) |
-| **讲题白板** — 知识点任务、智能笔、图形工具及讲解提纲 | [![白板桌面](docs/screenshots/whiteboard-desktop.jpg)](docs/screenshots/whiteboard-desktop.jpg) |
-| **学习报告** — 课程掌握率、正确率、讲题评分、趋势 | [![报告桌面](docs/screenshots/report-desktop.jpg)](docs/screenshots/report-desktop.jpg) |
-| **错题本** — 课程与闯关错题分类复习 | [![错题本桌面](docs/screenshots/review-desktop.jpg)](docs/screenshots/review-desktop.jpg) |
+| 功能 | 桌面端 | 手机端 |
+| --- | --- | --- |
+| **首页与学习路线** — 课程体系、进度和入口 | <a href="docs/screenshots/home-desktop.jpg"><img src="docs/screenshots/home-desktop.jpg" width="540" alt="首页与学习路线桌面端"></a> | <a href="docs/screenshots/home-mobile.jpg"><img src="docs/screenshots/home-mobile.jpg" width="180" alt="首页与学习路线手机端"></a> |
+| **课程学习** — 原理、例题、变式、讲题 | <a href="docs/screenshots/curriculum-desktop.jpg"><img src="docs/screenshots/curriculum-desktop.jpg" width="540" alt="课程学习桌面端"></a> | <a href="docs/screenshots/curriculum-mobile.jpg"><img src="docs/screenshots/curriculum-mobile.jpg" width="180" alt="课程学习手机端"></a> |
+| **动画图解** — 数量关系、逐步推导、播放控制 | <a href="docs/screenshots/animation-desktop.jpg"><img src="docs/screenshots/animation-desktop.jpg" width="540" alt="动画图解桌面端"></a> | <a href="docs/screenshots/animation-mobile.jpg"><img src="docs/screenshots/animation-mobile.jpg" width="180" alt="动画图解手机端"></a> |
+| **奥数闯关** — 逐关解锁、星级、经验值 | <a href="docs/screenshots/challenge-desktop.jpg"><img src="docs/screenshots/challenge-desktop.jpg" width="540" alt="奥数闯关桌面端"></a> | <a href="docs/screenshots/challenge-mobile.jpg"><img src="docs/screenshots/challenge-mobile.jpg" width="180" alt="奥数闯关手机端"></a> |
+| **讲题白板** — 知识点任务、智能笔、图形工具与讲解提纲 | <a href="docs/screenshots/whiteboard-desktop.jpg"><img src="docs/screenshots/whiteboard-desktop.jpg" width="540" alt="讲题白板桌面端"></a> | <a href="docs/screenshots/whiteboard-mobile.jpg"><img src="docs/screenshots/whiteboard-mobile.jpg" width="180" alt="讲题白板手机端"></a> |
+| **学习报告** — 掌握率、正确率、讲题评分、趋势 | <a href="docs/screenshots/report-desktop.jpg"><img src="docs/screenshots/report-desktop.jpg" width="540" alt="学习报告桌面端"></a> | <a href="docs/screenshots/report-mobile.jpg"><img src="docs/screenshots/report-mobile.jpg" width="180" alt="学习报告手机端"></a> |
+| **错题本** — 课程与闯关错题分类复习 | <a href="docs/screenshots/review-desktop.jpg"><img src="docs/screenshots/review-desktop.jpg" width="540" alt="错题本桌面端"></a> | <a href="docs/screenshots/review-mobile.jpg"><img src="docs/screenshots/review-mobile.jpg" width="180" alt="错题本手机端"></a> |
 <!-- SCREENSHOT_GALLERY_END -->
 
 ## 核心功能
