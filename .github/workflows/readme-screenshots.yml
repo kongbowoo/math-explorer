@@ -1,0 +1,44 @@
+name: Refresh README screenshots
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/capture-readme.cjs'
+      - '.github/workflows/readme-screenshots.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: readme-screenshots
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser and Chinese fonts
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Capture desktop and mobile production views
+        run: node tools/capture-readme.cjs
+      - name: Upload screenshot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: readme-screenshots
+          path: docs/screenshots/
+      - name: Commit screenshots and gallery to main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md docs/screenshots/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs: refresh real desktop and mobile screenshots"
+          git push origin HEAD:main
