@@ -4,7 +4,7 @@ This repository uses GitHub Pages, so the browser connects to Supabase directly 
 
 ## 1. Create the database table
 
-Open the Supabase project SQL Editor and run [supabase/migrations/202612250001_user_app_state.sql](./migrations/202612250001_user_app_state.sql).
+Open the Supabase project SQL Editor and run [supabase/migrations/202612250001_user_app_state.sql](../supabase/migrations/202612250001_user_app_state.sql).
 
 The migration creates `public.user_app_state`, enables RLS, and grants authenticated users access only to rows whose `user_id` equals `auth.uid()`.
 
@@ -31,7 +31,7 @@ The site loads `supabase-auth.js` as an ES module. It uses the project URL and p
 - Changes to supported local learning-state keys are automatically synchronized after a short debounce.
 - RLS isolates each user's records.
 
-Supported local keys: `math-history`, `math-teaching`, `math-transfer`, `math-own`, `math-board`, `math-applications`, `math-animation-teach`, `math-curriculum-v1`, `math-challenge-v1`, `math-course-voice`.
+Supported local keys: `math-history`, `math-teaching`, `math-transfer`, `math-own`, `math-board`, `math-applications`, `math-animation-teach`, `math-curriculum-v1`, `math-challenge-v1`, `math-course-voice`, `math-report-events-v1`.
 
 ## 5. Validation
 
