@@ -55,4 +55,6 @@ function animNext(){stopAnim();if(animStep<3)animStep++;renderAnimation()}
 function animPrev(){stopAnim();if(animStep>0)animStep--;renderAnimation()}
 function animReset(){stopAnim();animStep=0;renderAnimation()}
 function saveAnimTeach(){const v=document.getElementById('animTeach').value.trim(),s=document.getElementById('animSaved');if(!v){s.textContent='先写下你的讲解，或口头讲给家长听。';return}try{let a=JSON.parse(localStorage.getItem('math-animation-teach')||'[]');a.push({topic:animationLessons[animIndex].id,text:v,time:Date.now()});localStorage.setItem('math-animation-teach',JSON.stringify(a));s.textContent='已保存在当前浏览器。请再向家长口头讲一遍。'}catch{s.textContent='保存失败，请稍后重试。'}}
-</script><script src="course-challenge.js?v=20261218-08"></script><script src="course-whiteboard.js?v=20261218-12"></script><script src="course-ui.js?v=20261219-report1"></script></html>
+</script><script src="course-challenge.js?v=20261218-08"></script><script src="course-whiteboard.js?v=20261218-12"></script><script src="course-ui.js?v=20261219-report1"></script>
+<script type="module" src="./supabase-auth.js"></script>
+</html>
