@@ -13,7 +13,8 @@ const STATE_KEYS = [
   "math-animation-teach",
   "math-curriculum-v1",
   "math-challenge-v1",
-  "math-course-voice"
+  "math-course-voice",
+  "math-report-events-v1"
 ];
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
