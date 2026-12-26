@@ -231,6 +231,36 @@ assert.match(main.innerHTML,/闯关错题/);
 c.window.report();
 assert.match(main.innerHTML,/奥数闯关成绩/);
 console.log('Game map, question resume, next answer, result, unlock, wrong book and report templates passed.');
+// Inject remote state into the isolated view; simulate a report and a live
+// exercise without requiring Chromium for this part of the regression.
+const storage=new Map();
+c.localStorage.getItem=k=>storage.get(k)||null;
+c.localStorage.setItem=(k,v)=>storage.set(k,v);
+const navStub=elem();let currentNav='report';
+navStub.querySelector=()=>({dataset:{nav:currentNav}});
+header.querySelector=s=>s==='nav'?navStub:elem();
+// The curriculum already captured its nav reference. A fresh VM boot is
+// needed so that this stub tracks navigation accurately.
+const fixture={...c,window:{...c.window},document:{querySelector:()=>header,activeElement:null}};
+// Catalog expects the search control during initial boot.
+let ready=false;
+main.querySelector=s=>s==='#curr-search'&&ready?null:elem();
+vm.runInNewContext(fs.readFileSync('course-ui.js','utf8'),fixture);
+ready=true;
+fixture.window.report();
+storage.set('math-curriculum-v1',JSON.stringify({m16:{ok:true,attempts:2,correct:1}}));
+fixture.window.MathRefreshLearningView();
+assert.match(main.innerHTML,/独立练习正确率<\/small><strong>50%/);
+currentNav='whiteboard';
+main.innerHTML='unsaved draft';
+storage.set('math-curriculum-v1',JSON.stringify({m16:{ok:true,attempts:3,correct:2}}));
+fixture.window.MathRefreshLearningView();
+assert.equal(main.innerHTML,'unsaved draft');
+currentNav='report';
+fixture.window.report();
+assert.match(main.innerHTML,/独立练习正确率<\/small><strong>67%/);
+console.log('Silent refresh: report rehydration and preservation of active view passed.');
+
 
 
 require('./challenge.test.cjs');

@@ -6,7 +6,7 @@ const auth={getSession:async()=>({data:{session:session()}}),onAuthStateChange(f
 const from=()=>{let method='read',values,filters={};const execute=async()=>{const res=await fetch('/__test-sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method,values,filters,user:session()?.user?.id})});return res.json()};const q={select(){return q},eq(k,v){filters[k]=v;return q},maybeSingle:execute,insert(v){method='insert';values=v;return q},update(v){method='update';values=v;return q},then(resolve,reject){return execute().then(resolve,reject)}};return q};return {auth,from};}`;
 const root=path.resolve(__dirname,'..');const server=http.createServer(async(req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;if(pathname==='/__test-auth'){let body='';for await(const c of req)body+=c;const {mode,email,password,options}=JSON.parse(body);let result,account=accounts.get(email);if(mode==='signup'){if(account)result={error:{code:'user_already_exists'}};else if(password.length<8)result={error:{code:'weak_password'}};else{const user={id:email.split('@')[0],email,user_metadata:options?.data||{}};account={user,password};accounts.set(email,account)}}else if(!account||account.password!==password)result={error:{code:'invalid_credentials'}};if(!result)result={data:{user:account.user,session:{user:account.user}}};res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(result))}if(pathname==='/__test-sync'){let body='';for await(const c of req)body+=c;const {method,values,filters,user}=JSON.parse(body),key=(values?.user_id||filters.user_id)+':'+(values?.state_key||filters.state_key);let result;if((values?.user_id||filters.user_id)!==user)result={error:{message:'RLS denied'}};else if(method==='read')result={data:rows.get(key)||null,error:null};else if(method==='insert'){if(rows.has(key))result={error:{code:'23505'}};else{rows.set(key,values);result={error:null}}}else{const old=rows.get(key);if(!old||old.updated_at!==filters.updated_at)result={data:[],error:null};else{rows.set(key,{...old,...values});result={data:[{state_key:old.state_key}],error:null}}}res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(result))}const p=path.resolve(root,pathname==='/'?'index.html':'.'+pathname);if(!p.startsWith(root+path.sep)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){res.writeHead(404);return res.end()}res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'})[path.extname(p)]||'application/octet-stream');res.end(fs.readFileSync(p))});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;let browser;try{
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  const newPage=async()=>{const c=await browser.newContext();await c.route('https://esm.sh/**',r=>r.fulfill({status:200,contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:fakeSdk}));await c.route('https://cdn.jsdelivr.net/**',r=>r.abort());return c.newPage()};
  const ready=async p=>{await p.waitForFunction(()=>window.MathLearningReady);await p.locator('#cloud-account').waitFor({state:'attached'})};
  const login=async(p,identity)=>{await p.locator('#cloud-open-auth').click();if(identity.includes('@'))await p.locator('#cloud-legacy').click();await p.locator('#cloud-username').fill(identity);await p.locator('#cloud-password').fill('synthetic123');await p.locator('#cloud-login').click();await p.waitForFunction(()=>window.MathLearningReady&&document.querySelector('#cloud-sign-out'));};
@@ -14,6 +14,8 @@ const root=path.resolve(__dirname,'..');const server=http.createServer(async(req
  const a=await newPage();await a.goto(url);await ready(a);
  const checkNav=async p=>assert.equal(await p.evaluate(()=>{const nav=document.querySelector('#main-nav'),account=document.querySelector('#cloud-account');return account.parentElement===nav&&nav.querySelector('[data-nav="report"]').nextElementSibling===account}),true);
  await checkNav(a);assert.equal(await a.locator('#cloud-open-auth').isVisible(),true);
+ assert.doesNotMatch(await a.locator('body').innerText(),/同步|云端记录/);
+ await a.locator('#cloud-open-auth').click();assert.doesNotMatch(await a.locator('#cloud-auth-dialog').innerText(),/同步/);await a.locator('#cloud-auth-cancel').click();
  const mobile=await newPage();await mobile.setViewportSize({width:390,height:844});await mobile.goto(url);await ready(mobile);await checkNav(mobile);assert.equal(await mobile.locator('#cloud-account').isVisible(),false);await mobile.locator('.mobile-menu').click();assert.equal(await mobile.locator('#cloud-open-register').isVisible(),true);assert.equal(await mobile.evaluate(()=>{const a=document.querySelector('#cloud-account').getBoundingClientRect();return a.left>=0&&a.right<=innerWidth}),true);await mobile.locator('#cloud-open-register').click();assert.equal(await mobile.locator('#cloud-auth-dialog').isVisible(),true);await mobile.locator('#cloud-auth-cancel').click();await mobile.close();
  const registration=await newPage();await registration.goto(url);await ready(registration);await registration.locator('#cloud-open-register').click();assert.equal(await registration.locator('#cloud-username').getAttribute('type'),'text');assert.equal(await registration.locator('#cloud-legacy').isVisible(),false);await registration.locator('#cloud-username').fill('new@example.test');await registration.locator('#cloud-password').fill('synthetic123');await registration.locator('#cloud-confirm-password').fill('synthetic123');await registration.locator('#cloud-login').click();assert.match(await registration.locator('#cloud-auth-error').innerText(),/用户名须为/);await registration.locator('#cloud-username').fill('数学学员A');await registration.locator('#cloud-password').fill('synthetic123');await registration.locator('#cloud-confirm-password').fill('wrong123');await registration.locator('#cloud-login').click();assert.match(await registration.locator('#cloud-auth-error').innerText(),/不一致/);await registration.locator('#cloud-confirm-password').fill('synthetic123');await registration.locator('#cloud-login').click();await registration.waitForFunction(()=>window.MathLearningReady&&document.querySelector('#cloud-sign-out'));assert.equal(await registration.locator('.cloud-account-name').innerText(),'数学学员a');assert.equal(accounts.has(require('node:crypto').createHash('sha256').update('数学学员a').digest('hex')+'@math-explorer.example.com'),true);
  await registration.evaluate(()=>MathLearningStorage.setItem('math-history',JSON.stringify([{i:3,ok:true,time:3}])));const usernameId=require('node:crypto').createHash('sha256').update('数学学员a').digest('hex');for(let i=0;i<100&&!rows.has(usernameId+':math-history');i++)await new Promise(r=>setTimeout(r,100));assert.ok(rows.has(usernameId+':math-history'));
@@ -22,6 +24,51 @@ const root=path.resolve(__dirname,'..');const server=http.createServer(async(req
  await usernameDevice.locator('#cloud-open-auth').click();await usernameDevice.locator('#cloud-username').fill('数学学员a');await usernameDevice.locator('#cloud-password').fill('bad-password');await usernameDevice.locator('#cloud-login').click();await usernameDevice.waitForFunction(()=>document.querySelector('#cloud-auth-error').textContent.includes('不正确'));await usernameDevice.locator('#cloud-register').click();await usernameDevice.locator('#cloud-username').fill('数学学员a');await usernameDevice.locator('#cloud-password').fill('synthetic123');await usernameDevice.locator('#cloud-confirm-password').fill('synthetic123');await usernameDevice.locator('#cloud-login').click();await usernameDevice.waitForFunction(()=>document.querySelector('#cloud-auth-error').textContent.includes('已被使用'));await usernameDevice.close();
  await a.evaluate(()=>MathLearningStorage.setItem('math-history',JSON.stringify([{i:1,ok:true,time:1}])));await login(a,'a@example.test');await checkNav(a);assert.equal(await a.evaluate(()=>MathLearningStorage.getItem('math-history')),null);await a.evaluate(()=>MathLearningStorage.setItem('math-history',JSON.stringify([{i:2,ok:true,time:2}])));for(let i=0;i<100&&!rows.has('a:math-history');i++)await new Promise(r=>setTimeout(r,100));assert.equal(rows.get('a:math-history')?.payload.value.length,1);
  const second=await newPage();await second.goto(url);await ready(second);await login(second,'a@example.test');assert.equal(await second.evaluate(()=>JSON.parse(MathLearningStorage.getItem('math-history'))[0].i),2);
+
+ // A second active profile sees updated reports without navigating or reloading.
+ await second.locator('[data-nav="report"]').click();
+ await second.evaluate(()=>window.__sameDocument=true);
+ assert.equal(await second.locator('#cloud-sync-now').count(),0);
+ assert.equal(await second.locator('#cloud-sync-status').count(),0);
+ assert.doesNotMatch(await second.locator('body').innerText(),/同步|云端记录/);
+ await a.evaluate(()=>MathLearningStorage.setItem('math-curriculum-v1',JSON.stringify({m16:{ok:true,attempts:1,correct:1}})));
+ for(let i=0;i<100&&!rows.has('a:math-curriculum-v1');i++)await new Promise(r=>setTimeout(r,100));
+ await second.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await second.locator('.rd-metric').filter({hasText:'独立练习正确率'}).getByText('100%',{exact:true}).waitFor();
+ assert.equal(await second.evaluate(()=>window.__sameDocument),true);
+ // While a whiteboard is open, refresh storage but keep drawing/outline intact.
+ await second.locator('[data-nav="whiteboard"]').click();
+ await second.locator('#boardExplain').fill('未保存的讲题草稿');
+ const canvas=second.locator('#mathCanvas'),box=await canvas.boundingBox();
+ await second.mouse.move(box.x+30,box.y+30);await second.mouse.down();await second.mouse.move(box.x+120,box.y+80,{steps:8});await second.mouse.up();
+ const draft=await canvas.evaluate(el=>el.toDataURL());
+ await a.evaluate(()=>MathLearningStorage.setItem('math-curriculum-v1',JSON.stringify({m16:{ok:true,attempts:2,correct:1}})));
+ for(let i=0;i<100&&rows.get('a:math-curriculum-v1')?.payload.value.m16.attempts!==2;i++)await new Promise(r=>setTimeout(r,100));
+ await second.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await second.waitForFunction(()=>JSON.parse(MathLearningStorage.getItem('math-curriculum-v1')).m16.attempts===2);
+ assert.equal(await second.locator('#boardExplain').inputValue(),'未保存的讲题草稿');
+ assert.equal(await canvas.evaluate(el=>el.toDataURL()),draft);
+ await second.locator('[data-nav="report"]').click();
+ await second.locator('.rd-metric').filter({hasText:'独立练习正确率'}).getByText('50%',{exact:true}).waitFor();
+ // A running challenge must retain the current question and answer input.
+ await second.locator('[data-nav="exam"]').click();assert.doesNotMatch(await second.locator('body').innerText(),/同步/);await second.evaluate(()=>challengeStart(0));
+ await second.locator('#challenge-answer').fill('17');
+ const question=await second.locator('.game-question').innerText();
+ await a.evaluate(()=>MathLearningStorage.setItem('math-curriculum-v1',JSON.stringify({m16:{ok:true,attempts:3,correct:2}})));
+ for(let i=0;i<100&&rows.get('a:math-curriculum-v1')?.payload.value.m16.attempts!==3;i++)await new Promise(r=>setTimeout(r,100));
+ await second.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await second.waitForFunction(()=>JSON.parse(MathLearningStorage.getItem('math-curriculum-v1')).m16.attempts===3);
+ assert.equal(await second.locator('.game-question').innerText(),question);
+ assert.equal(await second.locator('#challenge-answer').inputValue(),'17');
+ assert.equal(await second.evaluate(()=>window.__sameDocument),true);
+ // No reconnect or visibility event is injected for this fourth result.
+ await second.locator('[data-nav="report"]').click();
+ await second.bringToFront();assert.equal(await second.evaluate(()=>document.visibilityState),'visible');
+ await a.evaluate(()=>MathLearningStorage.setItem('math-curriculum-v1',JSON.stringify({m16:{ok:true,attempts:4,correct:3}})));
+ await second.locator('.rd-metric').filter({hasText:'独立练习正确率'}).getByText('75%',{exact:true}).waitFor({timeout:45000});
+ assert.equal(await second.evaluate(()=>window.__sameDocument),true);
+ assert.equal(await second.locator('#cloud-sync-status').count(),0);
+ assert.doesNotMatch(await second.locator('body').innerText(),/同步|云端记录/);
  await logout(a);assert.equal(await a.evaluate(()=>JSON.parse(MathLearningStorage.getItem('math-history'))[0].i),1);await login(a,'b@example.test');assert.equal(await a.evaluate(()=>MathLearningStorage.getItem('math-history')),null);await logout(a);await login(a,'a@example.test');assert.equal(await a.evaluate(()=>JSON.parse(MathLearningStorage.getItem('math-history'))[0].i),2);assert.equal(await a.evaluate(()=>JSON.parse(localStorage.getItem('math-history'))[0].i),1);
- console.log('Cloud UI username registration, duplicate rejection, credential checks, legacy login, account switch and clean-profile restoration passed (mock Supabase).');
+ console.log('Cloud UI username registration, duplicate rejection, credential checks, legacy login, account switch and clean-profile restoration, silent foreground refresh and draft preservation passed (mock Supabase).');
  }finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

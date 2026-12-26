@@ -18,5 +18,10 @@ async function run(){const dev=memory(),a=scope(dev,'A'),b=scope(dev,'B'),guest=
  const x={time:1};assert.equal(merge([], [x,x],[{time:2}]).length,3);
  a.importGuest();const imported=a.read(key);a.importGuest();assert.deepEqual(a.read(key),imported);assert.equal(guest.read(key).length,1);
  a.apply('math-course-voice','on');assert.equal(a.getItem('math-course-voice'),'on');
+ // A later network failure must not hide a remote value already applied.
+ const partial=scope(memory(),'A'),applied=[];
+ await upload(a,'A',[curr]);
+ await assert.rejects(sync({storage:partial,remote:{...api('A'),read:async k=>{if(k===key)throw Error('offline');return api('A').read(k)}},keys:[curr,key],onApply:k=>applied.push(k)}),/offline/);
+ assert.deepEqual(applied,[curr]);assert.deepEqual(partial.read(curr),a.read(curr));
  console.log('Learning sync regression fixtures passed.');}
 run().catch(e=>{console.error(e);process.exitCode=1});

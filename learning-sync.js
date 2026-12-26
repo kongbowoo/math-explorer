@@ -65,7 +65,7 @@ function scope(store,user,onChange=()=>{}){
 const unpack=payload=>obj(payload)&&payload.mathSyncVersion===2?(payload.deleted?undefined:payload.value):payload;
 const pack=value=>value===undefined?{mathSyncVersion:2,deleted:true}:{mathSyncVersion:2,value};
 // Each row has a compare-and-swap based on its updated_at timestamp. The adapter must reject stale writes.
-async function sync({storage,remote,active=()=>true,keys=KEYS}){
+async function sync({storage,remote,active=()=>true,keys=KEYS,onApply=()=>{}}){
  let changed=false;
  for(const key of keys){
   let done=false;for(let retry=0;retry<6;retry++){
@@ -80,7 +80,7 @@ async function sync({storage,remote,active=()=>true,keys=KEYS}){
    }
    // Capture writes that happened while awaiting the network, rather than overwriting them.
    const current=storage.read(key),final=merge(before,current,next);
-   if(!same(current,final)){storage.apply(key,final);changed=true}
+   if(!same(current,final)){storage.apply(key,final);changed=true;onApply(key)}
    storage.setBase(key,next);
    if(!same(final,next))continue;
    done=true;break;

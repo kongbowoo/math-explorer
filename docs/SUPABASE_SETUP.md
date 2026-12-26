@@ -29,7 +29,7 @@ The site loads the sync engine and `supabase-auth.js` as an ES module, then init
 - Guest data remains in its original browser keys. After sign-in, an explicit one-time “导入访客学习记录” action copies it into the selected account; no automatic import into another account.
 - Account records and the last synchronized base are stored under a per-user namespace. Login or logout reloads the learning UI so cached data cannot mix accounts.
 - Cloud sync merges changes from the last shared base, including independent events and deletions. A conditional row update prevents a stale device from blindly replacing a newer row. Deleted whole keys use durable tombstones, not physical deletion. Local edits made while a request is running are preserved and retried.
-- Changes synchronize after a debounce; remote changes merge on initial login, reconnect or returning to the tab, and on manual sync. Use “同步并刷新记录” to reload an already open learning screen after other-device changes. Concurrent edits to the same scalar use the current device's edit; concurrent incompatible in-progress game runs select one run, while completed best scores and attempt counts are merged.
+- Synchronization is silent: no manual control, banner, or status message. Changes synchronize after a debounce; remote changes merge on initial login, reconnect, returning to the tab, and every 30 seconds while visible. Read-only learning reports, wrong-answer lists, catalog and challenge maps update automatically; active exercises and unsaved whiteboards are not replaced, and deferred changes appear when navigating back to a safe view. Concurrent edits to the same scalar use the current device's edit; concurrent incompatible in-progress game runs select one run, while completed best scores and attempt counts are merged.
 - RLS isolates each user's cloud records. The browser separation is not encryption; anyone with administrative access to the same device can inspect browser storage. Never use a shared profile for sensitive information.
 
 Supported local keys: `math-history`, `math-teaching`, `math-transfer`, `math-own`, `math-board`, `math-applications`, `math-animation-teach`, `math-curriculum-v1`, `math-challenge-v1`, `math-course-voice`, `math-report-events-v1`.
@@ -40,7 +40,7 @@ After the migration has been applied and Pages deployment completes:
 
 1. Register a test username with password and confirmation; no email should be requested.
 2. Sign in, explicitly import any intended guest data and verify the original guest records remain intact.
-3. Complete one practice question and one challenge; wait for the cloud sync status.
+3. Complete one practice question and one challenge; allow a few seconds for background persistence (there is no sync button or status message).
 4. Sign in on another browser/device and verify that the records restore.
 5. In Supabase Table Editor, confirm rows exist in `user_app_state`; test with two accounts to verify row isolation.
 
