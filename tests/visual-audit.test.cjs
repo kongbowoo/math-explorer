@@ -27,7 +27,7 @@ const server = http.createServer((req, res) => {
     const sheetPage = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
     await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
     await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.MathHybrid && window.MathVisual);
+    await page.waitForFunction(() => window.MathLearningReady && window.MathHybrid && window.MathVisual);
     const keys = await page.evaluate(() => Object.keys(window.MathVisual.models));
     assert.equal(keys.length, 51, 'Expected exactly 51 course diagrams');
     assert.equal(new Set(keys).size, 51, 'Diagram keys must be unique');
@@ -78,7 +78,7 @@ const server = http.createServer((req, res) => {
     const mobilePage = await browser.newPage({ viewport:{width:390,height:844}, deviceScaleFactor:1 });
     await mobilePage.route('https://cdn.jsdelivr.net/**', route => route.abort());
     await mobilePage.goto('http://127.0.0.1:' + server.address().port, { waitUntil:'domcontentloaded' });
-    await mobilePage.waitForFunction(() => window.MathHybrid && [...document.styleSheets].some(sheet => sheet.href && sheet.href.includes('course-visual.css')));
+    await mobilePage.waitForFunction(() => window.MathLearningReady && window.MathHybrid && [...document.styleSheets].some(sheet => sheet.href && sheet.href.includes('course-visual.css')));
     await mobilePage.evaluate(() => document.fonts.ready);
     const mobile = await mobilePage.evaluate(keys => {
       const holder=document.createElement('div');

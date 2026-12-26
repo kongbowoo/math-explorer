@@ -189,7 +189,7 @@
     $('#wbGrid').onchange=e=>canvas.parentElement.classList.toggle('no-grid',!e.target.checked);
     $('#wbUndo').onclick=()=>{drawing.undo();hint.textContent='已撤销上一步。';};$('#wbRedo').onclick=()=>{drawing.redo();hint.textContent='已重做上一步。';};$('#wbClear').onclick=()=>{drawing.clear();hint.textContent='白板已清空，可以撤销。';};
     $('#wbSave').onclick=()=>{
-      const note={id:currentTopic,question:topicMap.get(currentTopic)?.question||'',image:drawing.snapshot(),explain:$('#boardExplain').value,time:Date.now()};
+      const note={id:currentTopic,question:topicMap.get(currentTopic)?.question||'',image:drawing.snapshot(),explain:$('#boardExplain').value,time:Date.now(),syncId:globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random()};
       notes.push(note);try{persist(notes);}catch{notes.pop();status.textContent='保存失败，浏览器本地存储可能已满。';return;}
       status.textContent='作品已保存到当前浏览器。';pendingDelete=null;galleryStatus.textContent='';renderGallery();
     };

@@ -1,22 +1,22 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync('index.html', 'utf8');
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-assert.equal(scripts.length, 1, 'Expected one inline application script');
-new Function(scripts[0][1]);
+const legacy = fs.readFileSync('course-legacy.js', 'utf8');
+const boot = fs.readFileSync('supabase-auth.js', 'utf8');
+new Function(legacy);
 for (const label of ['知识课堂', '奥数闯关', '错题本', '学习报告', '小小数学老师', '虚拟学生', '讲题白板']) {
-  assert.ok(html.includes(label), 'Missing feature: ' + label);
+  assert.ok(html.includes(label)||legacy.includes(label), 'Missing feature: ' + label);
 }
-assert.ok(html.includes('const lessons='), 'Missing lesson dataset');
-assert.ok(html.includes('const transferBank='), 'Missing transfer exercise dataset');
-assert.ok(html.includes('function whiteboardHome()'), 'Missing whiteboard');
-assert.ok(html.includes('function applicationVisual(i)'), 'Missing embedded application visuals');
-assert.ok(html.includes('function methodVisual(i)'), 'Missing embedded method visuals');
-assert.ok(html.includes('function toggleCourseMotion(button)'), 'Missing inline course animation controls');
+assert.ok(legacy.includes('const lessons='), 'Missing lesson dataset');
+assert.ok(legacy.includes('const transferBank='), 'Missing transfer exercise dataset');
+assert.ok(legacy.includes('function whiteboardHome()'), 'Missing whiteboard');
+assert.ok(legacy.includes('function applicationVisual(i)'), 'Missing embedded application visuals');
+assert.ok(legacy.includes('function methodVisual(i)'), 'Missing embedded method visuals');
+assert.ok(legacy.includes('function toggleCourseMotion(button)'), 'Missing inline course animation controls');
 assert.ok(!html.includes('<button onclick="animationHome()">动画讲解</button>'), 'Standalone animation navigation should be removed');
-assert.ok(html.includes('function renderAnimation()'), 'Missing animation renderer');
-assert.ok(html.includes('function toggleAnim()'), 'Missing animation autoplay controls');
-assert.ok(html.includes('const animationLessons='), 'Missing animation lesson data');
+assert.ok(legacy.includes('function renderAnimation()'), 'Missing animation renderer');
+assert.ok(legacy.includes('function toggleAnim()'), 'Missing animation autoplay controls');
+assert.ok(legacy.includes('const animationLessons='), 'Missing animation lesson data');
 console.log('Math Explorer smoke checks passed; inline JavaScript parses successfully.');
 
 
@@ -71,7 +71,7 @@ console.log('51 embedded hybrid visual models and course mappings validated.');
 
 
 // Verify integrated curriculum coverage and progress logic in an isolated DOM stub.
-const dataset = name => JSON.parse(html.match(new RegExp('const '+name+'=(\\[\\[.*?\\]\\]);'))[1]);
+const dataset = name => JSON.parse(legacy.match(new RegExp('const '+name+'=(\\[\\[.*?\\]\\]);'))[1]);
 const methods=dataset('lessons'), apps=dataset('applications');
 const elem=()=>({innerHTML:'',value:'',querySelector:()=>elem(),querySelectorAll:()=>[],setAttribute(){},classList:{remove(){},toggle(){}}});
 const header=elem(),main=elem();
@@ -257,7 +257,7 @@ assert.equal(fs.readFileSync('favicon.ico').readUInt16LE(2),1);
 console.log('Branding and bookmark metadata checks passed.');
 
 require('./whiteboard.test.cjs');
-assert.ok(html.includes('src="course-whiteboard.js?'));
+assert.ok(boot.includes('course-whiteboard.js?'));
 assert.ok(html.includes('href="course-whiteboard.css?'));
 
 // Verify all 51 whiteboard topics use the curriculum's audited independent variants.
