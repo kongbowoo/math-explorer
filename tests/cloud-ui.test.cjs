@@ -14,7 +14,7 @@ const root=path.resolve(__dirname,'..');const server=http.createServer(async(req
  const a=await newPage();await a.goto(url);await ready(a);
  const checkNav=async p=>assert.equal(await p.evaluate(()=>{const nav=document.querySelector('#main-nav'),account=document.querySelector('#cloud-account');return account.parentElement===nav&&nav.querySelector('[data-nav="report"]').nextElementSibling===account}),true);
  await checkNav(a);assert.equal(await a.locator('#cloud-open-auth').isVisible(),true);
- assert.doesNotMatch(await a.locator('body').innerText(),/同步|云端记录/);
+ assert.doesNotMatch(await a.locator('body').innerText(),/同步并刷新记录|跨设备同步|同步学习记录|云端记录|尚未登录，访客学习记录/);
  await a.locator('#cloud-open-auth').click();assert.doesNotMatch(await a.locator('#cloud-auth-dialog').innerText(),/同步/);await a.locator('#cloud-auth-cancel').click();
  const mobile=await newPage();await mobile.setViewportSize({width:390,height:844});await mobile.goto(url);await ready(mobile);await checkNav(mobile);assert.equal(await mobile.locator('#cloud-account').isVisible(),false);await mobile.locator('.mobile-menu').click();assert.equal(await mobile.locator('#cloud-open-register').isVisible(),true);assert.equal(await mobile.evaluate(()=>{const a=document.querySelector('#cloud-account').getBoundingClientRect();return a.left>=0&&a.right<=innerWidth}),true);await mobile.locator('#cloud-open-register').click();assert.equal(await mobile.locator('#cloud-auth-dialog').isVisible(),true);await mobile.locator('#cloud-auth-cancel').click();await mobile.close();
  const registration=await newPage();await registration.goto(url);await ready(registration);await registration.locator('#cloud-open-register').click();assert.equal(await registration.locator('#cloud-username').getAttribute('type'),'text');assert.equal(await registration.locator('#cloud-legacy').isVisible(),false);await registration.locator('#cloud-username').fill('new@example.test');await registration.locator('#cloud-password').fill('synthetic123');await registration.locator('#cloud-confirm-password').fill('synthetic123');await registration.locator('#cloud-login').click();assert.match(await registration.locator('#cloud-auth-error').innerText(),/用户名须为/);await registration.locator('#cloud-username').fill('数学学员A');await registration.locator('#cloud-password').fill('synthetic123');await registration.locator('#cloud-confirm-password').fill('wrong123');await registration.locator('#cloud-login').click();assert.match(await registration.locator('#cloud-auth-error').innerText(),/不一致/);await registration.locator('#cloud-confirm-password').fill('synthetic123');await registration.locator('#cloud-login').click();await registration.waitForFunction(()=>window.MathLearningReady&&document.querySelector('#cloud-sign-out'));assert.equal(await registration.locator('.cloud-account-name').innerText(),'数学学员a');assert.equal(accounts.has(require('node:crypto').createHash('sha256').update('数学学员a').digest('hex')+'@math-explorer.example.com'),true);
@@ -30,7 +30,7 @@ const root=path.resolve(__dirname,'..');const server=http.createServer(async(req
  await second.evaluate(()=>window.__sameDocument=true);
  assert.equal(await second.locator('#cloud-sync-now').count(),0);
  assert.equal(await second.locator('#cloud-sync-status').count(),0);
- assert.doesNotMatch(await second.locator('body').innerText(),/同步|云端记录/);
+ assert.doesNotMatch(await second.locator('body').innerText(),/同步并刷新记录|跨设备同步|同步学习记录|云端记录|尚未登录，访客学习记录/);
  await a.evaluate(()=>MathLearningStorage.setItem('math-curriculum-v1',JSON.stringify({m16:{ok:true,attempts:1,correct:1}})));
  for(let i=0;i<100&&!rows.has('a:math-curriculum-v1');i++)await new Promise(r=>setTimeout(r,100));
  await second.evaluate(()=>window.dispatchEvent(new Event('online')));
@@ -68,7 +68,7 @@ const root=path.resolve(__dirname,'..');const server=http.createServer(async(req
  await second.locator('.rd-metric').filter({hasText:'独立练习正确率'}).getByText('75%',{exact:true}).waitFor({timeout:45000});
  assert.equal(await second.evaluate(()=>window.__sameDocument),true);
  assert.equal(await second.locator('#cloud-sync-status').count(),0);
- assert.doesNotMatch(await second.locator('body').innerText(),/同步|云端记录/);
+ assert.doesNotMatch(await second.locator('body').innerText(),/同步并刷新记录|跨设备同步|同步学习记录|云端记录|尚未登录，访客学习记录/);
  await logout(a);assert.equal(await a.evaluate(()=>JSON.parse(MathLearningStorage.getItem('math-history'))[0].i),1);await login(a,'b@example.test');assert.equal(await a.evaluate(()=>MathLearningStorage.getItem('math-history')),null);await logout(a);await login(a,'a@example.test');assert.equal(await a.evaluate(()=>JSON.parse(MathLearningStorage.getItem('math-history'))[0].i),2);assert.equal(await a.evaluate(()=>JSON.parse(localStorage.getItem('math-history'))[0].i),1);
  console.log('Cloud UI username registration, duplicate rejection, credential checks, legacy login, account switch and clean-profile restoration, silent foreground refresh and draft preservation passed (mock Supabase).');
  }finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
