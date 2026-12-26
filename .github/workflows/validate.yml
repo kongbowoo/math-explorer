@@ -16,10 +16,14 @@ jobs:
           node-version: 22
       - name: Parse application and check core features
         run: node tests/smoke.test.cjs
+      - name: Regression tests for cloud learning sync
+        run: node tests/learning-sync.test.cjs
       - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Check account isolation in clean browser profiles
+        run: node tests/cloud-ui.test.cjs
       - name: Render and audit all 51 diagrams at every teaching step
         run: node tests/visual-audit.test.cjs
       - name: Render and audit all eight selected 3D lesson scenes

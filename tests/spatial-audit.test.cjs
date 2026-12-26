@@ -27,7 +27,7 @@ const server = http.createServer((req, res) => {
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (/\.(?:glb|webp)(?:\?|$)/.test(r.url()) && !r.ok()) failedAssets.push({url:r.url(),status:r.status()}); });
     await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil:'domcontentloaded' });
-    await page.waitForFunction(() => window.MathVisual && window.MathStudio);
+    await page.waitForFunction(() => window.MathLearningReady && window.MathVisual && window.MathStudio);
     const keys = await page.evaluate(() => [...window.MathVisual.spatial]);
     assert.equal(keys.length,8,'Expected eight carefully selected optional spatial lessons');
     const results=[];

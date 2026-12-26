@@ -8,7 +8,7 @@ try{
  // not actual audible output or platform voice availability.
  await page.addInitScript(()=>{let pending;window.voiceLog=[];Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{lang:'zh-CN',name:'Test Mandarin',localService:true}],cancel(){clearTimeout(pending);window.voiceLog.push('cancel')},speak(u){window.voiceLog.push(u.text);pending=setTimeout(()=>u.onend?.(),200)}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}});
  await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
- await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>currLesson('a3'));await page.waitForSelector('.course-visual-stage[data-ready=true]');
+ await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>window.MathLearningReady);await page.evaluate(()=>currLesson('a3'));await page.waitForSelector('.course-visual-stage[data-ready=true]');
  const $=s=>page.locator(s);
  assert.equal(await $('.cv-board-row:not([hidden])').count(),1);
  await $('.cv-voice').click();assert.equal(await $('.cv-voice').getAttribute('aria-pressed'),'true');
