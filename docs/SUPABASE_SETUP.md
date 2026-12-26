@@ -15,8 +15,8 @@ In Supabase Dashboard:
 1. Open Authentication → URL Configuration.
 2. Set Site URL to `https://kongbowoo.github.io/math-explorer/`.
 3. Add `https://kongbowoo.github.io/math-explorer/**` to Redirect URLs.
-4. In Authentication → Providers → Email, enable Email provider. This shared project currently allows immediate sign-up without email verification; do not change the project-wide setting without coordination with other apps. For production public signups consider enabling email confirmation with SMTP.
-5. If email confirmation is enabled, configure SMTP before relying on production sign-up delivery.
+4. In Authentication → Providers → Email, enable Email provider. This shared project currently allows immediate sign-up without email verification; do not change the project-wide setting without coordination with other apps. Username registration relies on this setting; changing it would break the reserved internal aliases.
+5. Do not send emails to internal aliases. Real recovery-email support is a separate future feature.
 
 ## 3. Enable GitHub Pages
 
@@ -25,7 +25,7 @@ The site loads the sync engine and `supabase-auth.js` as an ES module, then init
 ## 4. Behavior
 
 - Existing learning features continue to work without signing in.
-- Sign-up and password login use Supabase Auth. Registration requires an email, a password of at least 8 characters, and matching confirmation. The Math Explorer session has its own storage key, so sign-out does not sign out TOEIC Quiz.
+- Sign-up and password login use Supabase Auth. Registration requires a username (2–20 Chinese characters, letters, digits or underscores, normalized with NFKC and case-insensitive), a password of at least 8 characters, and matching confirmation. Supabase password auth uses an internal SHA-256 username alias on the reserved `math-explorer.example.com` domain. The alias is not a real email and is never shown in the UI. User IDs and RLS remain unchanged. Legacy email accounts can sign in via the “已注册的旧邮箱账号” option. Recovery email is not yet supported; a future verified recovery flow must preserve the stable username alias and user ID. The Math Explorer session has its own storage key, so sign-out does not sign out TOEIC Quiz.
 - Guest data remains in its original browser keys. After sign-in, an explicit one-time “导入访客学习记录” action copies it into the selected account; no automatic import into another account.
 - Account records and the last synchronized base are stored under a per-user namespace. Login or logout reloads the learning UI so cached data cannot mix accounts.
 - Cloud sync merges changes from the last shared base, including independent events and deletions. A conditional row update prevents a stale device from blindly replacing a newer row. Deleted whole keys use durable tombstones, not physical deletion. Local edits made while a request is running are preserved and retried.
@@ -38,7 +38,7 @@ Supported local keys: `math-history`, `math-teaching`, `math-transfer`, `math-ow
 
 After the migration has been applied and Pages deployment completes:
 
-1. Register a test account and confirm the email if prompted.
+1. Register a test username with password and confirmation; no email should be requested.
 2. Sign in, explicitly import any intended guest data and verify the original guest records remain intact.
 3. Complete one practice question and one challenge; wait for the cloud sync status.
 4. Sign in on another browser/device and verify that the records restore.
@@ -48,4 +48,4 @@ The initial migration has already been applied for this project. New projects ne
 
 ## Regression gate
 
-`node tests/learning-sync.test.cjs` exercises append, concurrent append, account isolation, deletion, offline retry, stale UI snapshots, and explicit import behavior with synthetic records. Real email confirmation and cross-device login must still be verified on the deployed application using disposable test accounts.
+`node tests/learning-sync.test.cjs` exercises append, concurrent append, account isolation, deletion, offline retry, stale UI snapshots, and explicit import behavior with synthetic records. Real username registration and cross-device login must still be verified on the deployed application using disposable test accounts.
