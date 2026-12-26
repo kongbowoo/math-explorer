@@ -14,9 +14,15 @@ const render=()=>{
 };
 const style = document.createElement("style");
 style.textContent = `
-#cloud-learning-account{max-width:1200px;margin:0 auto;padding:0 20px}#cloud-account{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
-#cloud-account button{min-height:36px;padding:6px 11px;font-size:13px}
-.cloud-account-email{font-size:12px;color:#60718a;overflow-wrap:anywhere}
+#cloud-learning-account{max-width:1200px;margin:0 auto;padding:0 20px}
+#cloud-account{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0;max-width:100%}
+#main-nav #cloud-account{margin:0 0 0 6px;padding-left:12px;border-left:1px solid var(--line)}
+#cloud-account button{min-height:40px;padding:6px 11px;font-size:13px}
+#cloud-account #cloud-open-auth{color:var(--blue-dark);border-color:var(--line)}
+#cloud-account #cloud-open-register{background:var(--blue);border-color:var(--blue);color:#fff}
+#cloud-account #cloud-open-register:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+.cloud-account-email{font-size:12px;color:#60718a;overflow-wrap:anywhere;max-width:164px;min-width:0}
+@media(max-width:740px){#main-nav #cloud-account{width:100%;margin:4px 0 0;padding:8px 0 0;border-left:0;border-top:1px solid var(--line)}#cloud-account button{min-height:44px;font-size:14px}.cloud-account-email{max-width:100%}}
 #cloud-sync-status{font-size:12px;color:#60718a;margin:4px 0 10px}
 #cloud-sync-status[data-kind="error"]{color:#b42318}
 #cloud-sync-status[data-kind="success"]{color:#16734b}
@@ -97,5 +103,5 @@ try{const sdk=await Promise.race([import('https://esm.sh/@supabase/supabase-js@2
 state.storage=engine.scope(localStorage,state.user?.id||null,queueSync);window.MathLearningStorage=engine.view(state.storage);render();
 // Load account-scoped data before evaluating any legacy script that caches progress.
 if(state.user){setStatus('正在恢复云端记录…');await syncNow(false);state.refresh=false}else setStatus(authError?'云端暂不可用，访客学习记录仍保存在本设备。':'尚未登录，访客学习记录仅保存在当前设备。',authError?'error':'info');
-try{await loadScript('course-legacy.js?v=2');await loadScript('course-challenge.js?v=20261218-08');await loadScript('course-whiteboard.js?v=2');await loadScript('course-ui.js?v=3');window.MathLearningReady=true;}catch(e){setStatus(e.message,'error')}
+try{await loadScript('course-legacy.js?v=2');await loadScript('course-challenge.js?v=20261218-08');await loadScript('course-whiteboard.js?v=2');await loadScript('course-ui.js?v=3');const nav=byId('main-nav');if(nav)nav.append(byId('cloud-account'));window.MathLearningReady=true;}catch(e){setStatus(e.message,'error')}
 window.addEventListener('online',()=>queueSync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')queueSync()});
